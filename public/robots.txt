@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://raymanwaytt.github.io/analytical_eng_portfolio/sitemap-index.xml
