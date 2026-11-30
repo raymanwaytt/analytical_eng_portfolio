@@ -1,0 +1,57 @@
+---
+title: "Nigeria's electricity statistics don't describe one quantity"
+dek: "Ember, the US EIA, Nigeria's grid regulator and the off-grid studies all publish a number for how much electricity Nigeria generates. Checked against each other, they're measuring different things, and one of them can't be physically true."
+result: "Showed that Ember's 2025 solar figures imply a 130 per cent capacity factor, and that four public sources for Nigeria's generation measure different boundaries."
+description: "A reproducible check of Nigeria's electricity generation statistics across Ember, the EIA, NERC and the IEA, World Bank and IFC off-grid studies. Public data, downloaded 25 November 2026."
+kind: "Public data · Data quality"
+data: public
+dataNote: "Ember, EIA, Our World in Data, NERC reports and IEA, World Bank and IFC studies, all downloaded on 25 November 2026, with checksums for every file."
+stack: [Python, pandas, matplotlib, pypdf]
+repo: https://github.com/raymanwaytt/nigeria-power-data-gaps
+order: 3
+---
+import Figure from "../../components/Figure.astro";
+
+## The problem
+
+Ask how much electricity Nigeria generated last year and you'll get a confident number from whoever you ask. The trouble starts when you put the numbers side by side. Ember's methodology says its Nigeria series comes from the US Energy Information Administration, yet the two files, downloaded the same day, disagree. Nigeria's grid regulator publishes a third total. And none of them count most of the petrol and diesel generators that actually keep the lights on.
+
+The question I set was narrow on purpose. Can Ember's generation series for Nigeria be used as a measure of electricity output, once it's checked against the EIA series it says it comes from, against Ember's own capacity figures, against the regulator's grid statistics, and against the captive generation those statistics leave out?
+
+No, not as a single number. It can be used as one clearly labelled series, with the breaks flagged.
+
+## The data
+
+Every file was downloaded on 25 November 2026: Ember's yearly and monthly CSVs and its methodology, the EIA's international electricity file, Our World in Data's energy dataset (pinned to version 2026-09-10), NERC's annual and quarterly reports, and the off-grid studies from the IEA (*Africa Energy Outlook 2019*), the World Bank (2014) and the IFC (2019).
+
+The EIA file is used only if its size and SHA-256 match the publisher's metadata. That isn't paranoia. Nigeria sits late in an alphabetical file, so a truncated download can look perfectly plausible and simply not contain it. Figures from the PDFs only enter a table when the script finds the phrase that contains them, and if a phrase goes missing the run stops.
+
+## Approach
+
+Write down the boundary before comparing anything. "Generation" here can mean EIA supply, Ember's annual series, a sum of Ember's months, or NERC's grid-connected plants, and those aren't synonyms. So every comparison keeps both series, names the vintage, and splits any gap by fuel. Where a number fails a physical check it's flagged, not repaired. Scaling a broken solar figure down to something reasonable and carrying on would just be inventing a third number.
+
+## What it found
+
+**Ember and the EIA match until they don't.** Both put Nigeria at 33.17 TWh in 2015, and the gap stays under 0.04 TWh through 2018. Then it grows and changes sign: in 2024 Ember is 1.53 TWh (3.7 per cent) lower than the EIA, and in 2025 it's 2.86 TWh (6.7 per cent) higher.
+
+**A small gap in the total hides large gaps in the fuels.** In 2024 the differences are gas −1.56 TWh, hydro −1.58 TWh and solar +1.61 TWh. They nearly cancel, which is why the total only moves by 1.53.
+
+<Figure src="img/work/power/02_fuel_gap_ember_vs_eia.png" width={1664} height={768} alt="Three panels of paired bars, Ember against the EIA, for gas, hydro and solar from 2023 to 2025. Gas and hydro differ by a terawatt-hour or so in 2024; Ember's solar is several times the EIA's in every year." caption="<b>Ember against the EIA, by fuel.</b> Gas and hydro run one way, solar the other, so the totals look closer than the series are." />
+
+**Ember's solar can't be right.** The same file reports 1.876 TWh of solar in 2024 against 0.23 GW of solar capacity, an implied capacity factor of 93 per cent. In 2025 it's 3.184 TWh against 0.28 GW: 130 per cent. A capacity factor above 100 per cent means the two numbers can't both be true, and since solar panels sit idle at night, anything above 50 per cent already means they aren't a consistent pair.
+
+<Figure src="img/work/power/03_solar_capacity_factor.png" width={1696} height={832} alt="Left: Nigeria's implied solar capacity factor from 2015 to 2025, rising past the 50 per cent line in 2021 and past 100 per cent in 2025. Right: ECOWAS countries in 2024, with Nigeria highest at about 93 per cent." caption="<b>Implied solar capacity factor.</b> Nigeria crosses the 100 per cent line in 2025. In 2024 it's already the highest in ECOWAS." />
+
+**The monthly file, the annual file and NERC are three different objects.** Summing Ember's monthly file gives 33.611 TWh for 2024, 86 per cent of the annual figure. NERC reports 37.094 TWh of grid-connected generation for 2024 and 39.209 TWh for 2025, so Ember's 2025 total sits 6.35 TWh above the regulator's. NERC's own four quarterly reports for 2025 add up to 14.75 GWh less than its annual report. Real, and tiny next to the gap with Ember.
+
+**Grid statistics miss most of the generators.** The IEA estimated 18 TWh from oil-fired back-up generators in 2018. The IFC puts the back-up fleet at 15–20 GW against grid capacity of 5–15 GW. Those are different years and different measures, and the project keeps them in a separate account rather than pasting them onto the grid series. Adding 18 TWh from 2018 to 39 TWh from 2024 would be a number nobody published.
+
+<Figure src="img/work/power/05_grid_and_captive_generation.png" width={1632} height={928} alt="Dot chart in terawatt-hours: NERC, Ember and the EIA for 2024 between about 37 and 41, then the published captive generation estimates, the IEA 2018 model at 18, the World Bank 2009 figure at about 16, its range of roughly 5 to 20, and diesel gensets alone at about 3." caption="<b>Grid totals and captive estimates</b>, each kept with its own year and source." />
+
+## What an analyst should do with it
+
+If the question is the grid, use NERC and say it's grid-connected plant output. If the question is the international series, show Ember and the EIA side by side, by fuel, with the download date, and flag any fuel whose capacity factor tops 50 per cent. Don't sum the monthly file and call it the year. And keep captive generation in its own account, with its study year, its range and its author's warning attached.
+
+## Stack
+
+Python with pandas and matplotlib, pypdf for the regulator's reports with `pdftotext` as a fallback for one stubborn IFC file. One command rebuilds every processed table and figure from the files in the repo, with no network needed.

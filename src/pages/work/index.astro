@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+import WorkList from "../../components/WorkList.astro";
+import { getWork, smaller } from "../../lib/work";
+
+const work = await getWork();
+---
+<Base title="Work" description="Case studies by Abdulrahman Aruna: payment reconciliation, a credit risk warehouse, Nigeria's electricity statistics and multilingual text cleaning." ogImage="og/work.png">
+  <header class="page-head">
+    <p class="label label--accent">Work</p>
+    <h1>Things I've built, and what they found.</h1>
+    <p class="dek">
+      Where the data's made up, it says so, in red, next to the title. Lending data is private for
+      good reason, so the lending projects run on generated data built to look like the real thing,
+      mistakes included.
+    </p>
+  </header>
+
+  <section aria-labelledby="cases">
+    <div class="section-head"><h2 class="label" id="cases">Case studies</h2></div>
+    <WorkList items={work} />
+  </section>
+
+  <section aria-labelledby="smaller" style="margin-top:4rem">
+    <div class="section-head"><h2 class="label" id="smaller">Earlier and smaller</h2></div>
+    <ul class="smaller">
+      {smaller.map((s) => (
+        <li>
+          <h3><a href={s.repo}>{s.title}</a> {s.synthetic && <span class="synthetic">Synthetic data</span>}</h3>
+          <p>{s.text}</p>
+          <p class="mono" style="font-size:0.78rem;color:var(--grey)">{s.stack}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

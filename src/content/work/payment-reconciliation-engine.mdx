@@ -1,0 +1,137 @@
+---
+title: "Payment reconciliation engine"
+dek: "A digital lender takes repayments through a gateway and records them in its own loan ledger, and the two don't always agree. This matches one against the other every morning and tells ops where to start."
+result: "Matched 96.69% of successful payments and caught all 820 defects planted in three months of synthetic data. Across five other seeds it never fell below 0.999 precision or recall."
+description: "A reconciliation engine in Python and dbt that matches gateway repayments against a loan ledger, classifies every break and writes an aged worklist for ops. Built and scored on synthetic Paystack-shaped data."
+kind: "Payments · Reconciliation"
+data: synthetic
+dataNote: "Three months of seeded, Paystack-shaped transactions with defects planted on purpose. Nothing comes from a real company."
+stack: [Python, dbt, DuckDB, SQL, pytest, GitHub Actions]
+repo: https://github.com/raymanwaytt/payment-reconciliation-engine
+order: 1
+---
+import Figure from "../../components/Figure.astro";
+
+## The problem
+
+A Nigerian digital lender lives on small, frequent repayments. A borrower pays ₦25,000 by card, transfer or USSD, the gateway confirms it, a webhook fires, and the loan system posts it against the loan. Most days that works. The days it doesn't are the ones that cost money and goodwill.
+
+A payment that never reaches the ledger leaves a customer who's paid still showing in arrears, getting reminder calls and maybe a late fee. A double charge looks fine on the ledger, because the ledger only took one, but the customer is out of pocket until somebody notices. A reversal the loan system never heard about is the opposite: the loan looks paid and it isn't. Then the settlement lands in the bank the next working day with its own fees, which may or may not agree with what the transactions say they should be.
+
+I've done this reconciliation by hand at a digital lender, exports in one window and the ledger in the other, chasing duplicates and missing payments one row at a time. This is the version I'd have wanted back then. Something that runs every morning, gives the same answer twice, and puts the most expensive problem at the top.
+
+## The data
+
+There's no honest way to score a matcher on real books without knowing the right answer, so the data is generated. A seeded generator writes three months of gateway transactions, ledger postings and settlement batches (1 June to 31 August 2026), then breaks them on purpose: missing postings, duplicate charges, wrong amounts, late postings, reversals never reflected, postings with nothing behind them, the same payment posted twice, and fee errors in settlements. Every planted defect goes into a ground-truth file.
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Input</th><th class="n">Rows</th></tr></thead>
+  <tbody>
+    <tr><td>Gateway transactions</td><td class="n">13,583</td></tr>
+    <tr><td>Ledger postings</td><td class="n">12,861</td></tr>
+    <tr><td>Settlement batches</td><td class="n">276</td></tr>
+  </tbody>
+</table>
+</div>
+
+The synthetic data is only the default input, though. The same command takes a real gateway export and a ledger CSV, with a small YAML file mapping your column headers to the fields it needs, so nothing gets renamed by hand.
+
+## Approach
+
+**Check the inputs before anything else.** Real exports are messy: naira signs and commas in amounts, local times with no offset, statuses like "abandoned". The ingest step cleans what it safely can and stops on the rest, listing every missing column, unreadable amount, duplicate reference and mixed currency at once, with spreadsheet row numbers. One run, one list of problems, not one per attempt.
+
+**Exact reference first, fallback second.** Most payments carry the gateway reference into the ledger, and matching on it is cheap and unambiguous. Whatever's left on both sides is then paired on loan, amount (within a tolerance you set) and a time window, one-to-one, closest first. The risky matching only ever touches a few hundred rows, not thirteen thousand.
+
+**The window was the hardest call.** Manual postings, where someone in ops keys a repayment by hand with their own reference, sometimes land days later. With a 24-hour window those become two exceptions, a missing payment and an orphan posting, when there's really one late posting. Seven days cleaned that up on this data, but a wider window also means more chances of pairing the wrong payment on a loan that pays the same amount every week. So anything matched after 24 hours is still flagged late. Widening the window doesn't hide anything.
+
+**A duplicate charge needs a neighbour.** An unmatched payment is only called a duplicate if a matched payment from the same customer, for the same loan and amount, sits within 30 minutes of it. Customers do genuinely pay twice sometimes, and then the ledger usually takes both, so the rule only fires when the ledger took one.
+
+**Worklist, not wallpaper.** Every break gets a type, an owner, an amount and an age as at a chosen date, bucketed 0–1, 2–7, 8–30 and 30+ days. The output is a CSV and a standalone HTML page, largest amount first and then oldest, each line with its next action. Resolved items drop off if you pass in the ops resolution log.
+
+**Test it like it'll be trusted.** 52 dbt tests cover keys, values and tie-outs, pytest covers ingest and an end-to-end run, and on the demo data one more test scores detection against the planted defects. CI runs the lot on every push and keeps the worklist as an artefact.
+
+<Figure src="img/work/recon/worklist_html.png" width={1280} height={1000} alt="The HTML worklist: four summary figures (155 open exceptions, ₦3,562,727 at risk, 107 older than seven days, 96.69% match rate), a table of open exceptions by type with owner and next action, an ageing table, and the first rows of the item list." caption="<b>The worklist ops actually opens.</b> Open exceptions as at 1 September 2026, by type with an owner and a next action, then every item, largest amount first." />
+
+## What it found
+
+On the default seed, aged as at 1 September 2026:
+
+<div class="table-wrap">
+<table>
+  <tbody>
+    <tr><td>Successful payments</td><td class="n">12,642 (₦375.3m)</td></tr>
+    <tr><td>Matched at the right amount</td><td class="n">12,223 · 96.69%</td></tr>
+    <tr><td>…of which by the fallback pass</td><td class="n">309</td></tr>
+    <tr><td>Exceptions raised</td><td class="n">820</td></tr>
+    <tr><td>Still open on 1 September</td><td class="n">155 · ₦3.56m</td></tr>
+    <tr><td>Open and older than seven days</td><td class="n">107</td></tr>
+  </tbody>
+</table>
+</div>
+
+It found every planted defect, all eight types, with no false alarms:
+
+<div class="table-wrap wide">
+<table>
+  <thead><tr><th>Exception</th><th class="n">Planted</th><th class="n">Detected</th><th class="n">Precision</th><th class="n">Recall</th></tr></thead>
+  <tbody>
+    <tr><td>Late posting</td><td class="n">210</td><td class="n">210</td><td class="n">1.000</td><td class="n">1.000</td></tr>
+    <tr><td>Missing ledger posting</td><td class="n">194</td><td class="n">194</td><td class="n">1.000</td><td class="n">1.000</td></tr>
+    <tr><td>Amount mismatch</td><td class="n">125</td><td class="n">125</td><td class="n">1.000</td><td class="n">1.000</td></tr>
+    <tr><td>Duplicate charge</td><td class="n">100</td><td class="n">100</td><td class="n">1.000</td><td class="n">1.000</td></tr>
+    <tr><td>Reversal not reflected</td><td class="n">65</td><td class="n">65</td><td class="n">1.000</td><td class="n">1.000</td></tr>
+    <tr><td>Orphan ledger posting</td><td class="n">64</td><td class="n">64</td><td class="n">1.000</td><td class="n">1.000</td></tr>
+    <tr><td>Duplicate ledger posting</td><td class="n">50</td><td class="n">50</td><td class="n">1.000</td><td class="n">1.000</td></tr>
+    <tr><td>Settlement fee mismatch</td><td class="n">12</td><td class="n">12</td><td class="n">1.000</td><td class="n">1.000</td></tr>
+  </tbody>
+</table>
+</div>
+
+I don't read much into a perfect score on data I generated myself. I wrote the defects, then I wrote the rules to find them. The more useful results are the ones where I pushed on it.
+
+<div class="table-wrap wide">
+<table>
+  <caption>Fallback window on the default seed. The 168-hour default only looks perfect because the generator never lets a manual posting land more than six days late.</caption>
+  <thead><tr><th>Window</th><th class="n">Match rate</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">Late-posting recall</th><th class="n">Orphan precision</th></tr></thead>
+  <tbody>
+    <tr><td>24 hours</td><td class="n">96.19%</td><td class="n">0.857</td><td class="n">0.923</td><td class="n">0.700</td><td class="n">0.504</td></tr>
+    <tr><td>72 hours</td><td class="n">96.39%</td><td class="n">0.911</td><td class="n">0.954</td><td class="n">0.819</td><td class="n">0.627</td></tr>
+    <tr><td>168 hours</td><td class="n">96.69%</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">1.000</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="table-wrap wide">
+<table>
+  <caption>Five other seeds, default settings.</caption>
+  <thead><tr><th>Seed</th><th class="n">Match rate</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">False positives</th><th class="n">False negatives</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td class="n">96.66%</td><td class="n">0.999</td><td class="n">0.999</td><td class="n">1</td><td class="n">1</td></tr>
+    <tr><td>2</td><td class="n">96.68%</td><td class="n">0.999</td><td class="n">0.999</td><td class="n">1</td><td class="n">1</td></tr>
+    <tr><td>3</td><td class="n">96.62%</td><td class="n">0.999</td><td class="n">0.999</td><td class="n">1</td><td class="n">1</td></tr>
+    <tr><td>4</td><td class="n">96.71%</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">0</td><td class="n">0</td></tr>
+    <tr><td>5</td><td class="n">96.70%</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">0</td><td class="n">0</td></tr>
+  </tbody>
+</table>
+</div>
+
+I traced every miss. Seeds 1 and 2 are the failure I'd expect on real books: two payments on the same loan, same amount, same day, one never posted, and the other's manual posting gets paired with the wrong one because it's closer in time. Seed 3 is the duplicate rule misfiring: a payment that genuinely went missing sat within 30 minutes of a legitimate second payment, so it was called a double charge. Either way ops still sees one exception on the right loan. Wrong label, right place to look.
+
+<Figure src="img/work/recon/daily_match_rate.png" width={1045} height={465} alt="Line chart of the daily match rate from June to August 2026, steady in the mid-nineties with a dip on the final day." caption="<b>Daily match rate.</b> The dip on 31 August isn't a fault. Some of that day's payments hadn't posted when the ledger was extracted, which is why a daily report needs a grace period before anybody panics." />
+
+<Figure src="img/work/recon/exception_mix.png" width={1123} height={540} alt="Horizontal bar chart of exceptions raised from June to August 2026 by type, split into cleared by ops and still open. Late posting and missing ledger posting are the largest." caption="<b>Exception mix, June to August.</b> Grey is what ops cleared; blue is what's still open." />
+
+<Figure src="img/work/recon/exceptions_ageing.png" width={797} height={494} alt="Bar chart of open exceptions by age bucket: 0 to 1 days, 2 to 7, 8 to 30 and over 30." caption="<b>Open exceptions by age.</b> 107 of the 155 still open are more than a week old." />
+
+## Where it breaks
+
+- The generator and the matcher were written by the same person. The scores say the rules fit the defects I planted, not that they'd hit those numbers on a real lender's books.
+- Fallback matching is greedy, closest in time first, not a global assignment. A crowded loan, with several same-amount payments in a week, can still pair wrongly. That's exactly what seeds 1 and 2 show.
+- "Amount involved" for a late posting is the payment value. The real cost is whatever late fees or arrears flags fired in between, and that needs the loan schedule.
+- Split postings, one payment booked as two lines or two payments as one, come out as a mismatch plus an orphan.
+- One currency per run, and day buckets use a fixed offset from the configured timezone. Fine for Lagos, which has no daylight saving.
+
+## Stack
+
+Python 3.11 for ingest, validation and the CLI. dbt on DuckDB for the matching and the marts, so it runs on a laptop and in CI with no database to stand up. pytest and 52 dbt tests. GitHub Actions on every push. MIT licence.

@@ -1,0 +1,19 @@
+---
+import { url } from "../lib/site";
+import { dataLabel, type Work } from "../lib/work";
+interface Props { items: Work[]; headingLevel?: "h2" | "h3" }
+const { items } = Astro.props;
+---
+<ol class="worklist">
+  {items.map((w) => (
+    <li>
+      <h3><a href={url(`work/${w.id}/`)}>{w.data.title}</a></h3>
+      <p class="result">{w.data.result}</p>
+      <p class="meta">
+        <span>{w.data.kind}</span>
+        {w.data.data !== "own" && <span><span class={w.data.data === "synthetic" ? "synthetic" : "label"}>{dataLabel[w.data.data]}</span></span>}
+        <span class="mono" style="font-size:0.78rem">{w.data.stack.slice(0, 3).join(" · ")}</span>
+      </p>
+    </li>
+  ))}
+</ol>

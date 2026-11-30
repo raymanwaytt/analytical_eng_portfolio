@@ -1,0 +1,84 @@
+---
+title: "Credit risk analytics warehouse"
+dek: "The tables a lending risk team actually argues over, PAR, vintage curves, cohorts, customer value and channel economics, built in dbt on PostgreSQL with the data-quality checks out in the open."
+result: "A tested dbt warehouse over 20,000 synthetic borrowers and 26,849 loans, with marts for PAR, vintages, cohorts, CLV and channels, plus data-quality marts that list what's broken."
+description: "A dbt warehouse on PostgreSQL for digital lending risk: PAR and delinquency, vintage curves, acquisition cohorts, customer lifetime value and channel performance, with data-quality exception marts. Synthetic data."
+kind: "Lending · Credit risk"
+data: synthetic
+dataNote: "Generated with a Python script to look like a lender's operational database. No real borrowers."
+stack: [Python, PostgreSQL, dbt Core, dbt_utils, dbt_expectations, SQL]
+repo: https://github.com/raymanwaytt/credit-risk-analytics
+order: 2
+---
+
+## The problem
+
+A lending business runs on a handful of questions. How much of the book is past due, and is it getting worse? Are the loans we gave out in March behaving worse than January's at the same age? Which acquisition channel brings in borrowers who repay and come back? Is a customer worth what it cost to get them?
+
+None of those can be answered straight from the operational database. The loan system knows what's owed today. It doesn't keep a daily history of balances, it doesn't know what a vintage is, and the schedule, the payments and the ledger don't always agree with one another. Somebody has to build the layer in between, and it has to be tested, because these are the numbers that end up in a risk committee pack.
+
+## The data
+
+A Python generator writes the extracts a lender's OLTP system would hand over, eight tables in all, loaded into a PostgreSQL bronze layer as they arrive.
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Table</th><th>What it holds</th><th class="n">Rows</th></tr></thead>
+  <tbody>
+    <tr><td><code>customers</code></td><td>Sign-up date, KYC level, status</td><td class="n">20,000</td></tr>
+    <tr><td><code>loan_applications</code></td><td>Requested amount and tenure, purpose, channel, outcome</td><td class="n">39,992</td></tr>
+    <tr><td><code>loans</code></td><td>Principal, rate, tenure, disbursement and maturity</td><td class="n">26,849</td></tr>
+    <tr><td><code>payments</code></td><td>Every repayment, with channel, status and reference</td><td class="n">125,888</td></tr>
+    <tr><td><code>credit_decisions</code>, <code>customer_profiles</code>, <code>repayment_schedule</code>, <code>ledger_entries</code></td><td>Scores and bands, profile changes over time, instalments due, accounting entries</td><td class="n"></td></tr>
+  </tbody>
+</table>
+</div>
+
+## Approach
+
+The warehouse is layered so each step does one job and can be tested on its own.
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Layer</th><th>Built as</th><th>Job</th></tr></thead>
+  <tbody>
+    <tr><td>Staging</td><td>Views</td><td>One to one with bronze: types cast, columns renamed, light derived fields</td></tr>
+    <tr><td>Intermediate</td><td>Ephemeral</td><td>Payment aggregates, customer loan history, the loan performance bridge</td></tr>
+    <tr><td>Core</td><td>Tables</td><td>Conformed dimensions and facts, daily loan balances, type 2 customer history</td></tr>
+    <tr><td>Analytics</td><td>Tables</td><td>The decision tables: vintage, cohort, PAR, CLV, channel</td></tr>
+    <tr><td>Data quality</td><td>Views</td><td>Orphaned records, timeline violations, a scorecard</td></tr>
+  </tbody>
+</table>
+</div>
+
+A few choices matter more than the rest.
+
+**Daily balances, not just today's.** `fact_loan_balance_daily` keeps one row per loan per as-of date, so delinquency can be measured in calendar time. Months on book alone flatters a portfolio that's ageing badly.
+
+**Customer history that doesn't overwrite itself.** A dbt snapshot tracks profile changes and `dim_customer_scd` keeps one row per customer version. When someone's income bracket changes, the loans they took before still sit against the profile they had at the time.
+
+**Definitions written down once.** PAR30 is outstanding balance on loans more than 30 days past due, divided by total outstanding. Days past due is measured from the oldest unpaid instalment. Risk bands come straight from the score: 700 and above is low, 600 to 699 medium, below 600 high. Those live in macros and a metric dictionary in the repo, so a dashboard and a committee deck can't quietly disagree.
+
+**Tests that leave evidence.** Sources and staging get the usual uniqueness, not-null, accepted-value and relationship tests. On top of those, a generic test checks every risk band against its score and another checks timelines, so a credit decision can't be dated before the application it decides. Two singular tests check that each repayment schedule, principal plus interest, adds up to what the loan says is owed (to within one unit, for rounding), and that no loan has collected more than 5% above what it was ever owed. Failures are stored in their own schema rather than just printed, so you can query exactly which rows broke.
+
+## What it gives you
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Mart</th><th>Grain</th><th>Answers</th></tr></thead>
+  <tbody>
+    <tr><td><code>portfolio_risk_metrics</code></td><td>Segment</td><td>PAR30, 60 and 90 and delinquency by risk band, channel and loan size, plus concentration</td></tr>
+    <tr><td><code>loan_vintage_analysis</code></td><td>Vintage month × months on book</td><td>How each month's loans deteriorate as they age, point in time and cumulative</td></tr>
+    <tr><td><code>customer_cohort_analysis</code></td><td>Acquisition month</td><td>Retention, repeat borrowing and lifetime volume</td></tr>
+    <tr><td><code>customer_lifetime_value</code></td><td>Customer</td><td>Historical and discounted projected interest, CAC, CLV to CAC and payback months</td></tr>
+    <tr><td><code>channel_performance</code></td><td>Channel</td><td>Apply to approve to disburse funnel and revenue per loan</td></tr>
+    <tr><td><code>dq_metric_summary</code></td><td>Check</td><td>Pass, warn (1–10 failures) or fail (more than 10) for every data-quality check</td></tr>
+  </tbody>
+</table>
+</div>
+
+The data-quality marts are the part I'd defend hardest. In lending, a dashboard that hides a broken join is worse than no dashboard, because people make credit decisions off it. Here the orphans and timeline violations are tables in their own right, sitting beside the risk numbers, with a scorecard that says how worried to be.
+
+## Stack
+
+Python for the generator. PostgreSQL as both landing zone and warehouse. dbt Core for models, tests, snapshots and docs, with dbt_utils and dbt_expectations. The architecture notes, metric dictionary and runbook are all in the repo.

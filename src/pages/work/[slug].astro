@@ -1,0 +1,45 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { url } from "../../lib/site";
+import { getWork, dataLabel } from "../../lib/work";
+
+export async function getStaticPaths() {
+  const work = await getWork();
+  return work.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: work[(i + 1) % work.length] },
+  }));
+}
+
+const { entry, next } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const repoName = d.repo.replace("https://github.com/", "");
+---
+<Base title={d.title} description={d.description} ogImage={`og/${entry.id}.png`} type="article">
+  <article>
+    <header class="case-head">
+      <p class="label label--accent">{d.kind}</p>
+      <h1>{d.title}</h1>
+      <p class="dek">{d.dek}</p>
+      <dl class="facts">
+        <dt>Data</dt>
+        <dd>{d.data !== "own" && <><span class={d.data === "synthetic" ? "synthetic" : "label"}>{dataLabel[d.data]}</span>{" "}</>}{d.dataNote}</dd>
+        <dt>Stack</dt>
+        <dd class="mono" style="font-size:0.85rem">{d.stack.join(" · ")}</dd>
+        <dt>Code</dt>
+        <dd><a href={d.repo}>{repoName}</a></dd>
+      </dl>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="case-foot">
+      <a href={d.repo}>Read the code on GitHub</a>
+      <span>Next: <a href={url(`work/${next.id}/`)}>{next.data.title}</a></span>
+    </footer>
+  </article>
+</Base>
