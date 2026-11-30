@@ -1,0 +1,120 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import Base from "../layouts/Base.astro";
+import { person, url } from "../lib/site";
+
+// Drop a photo at public/ray.jpg and it appears here on the next build.
+const hasPhoto = fs.existsSync(path.join(process.cwd(), "public", "ray.jpg"));
+
+const skills = [
+  { group: "Querying and modelling", items: "SQL and PostgreSQL day to day: joins, window functions, CTEs, deduplication, cohort and retention queries, reconciliation logic. Dimensional models, slowly changing dimensions, layered warehouses." },
+  { group: "Pipelines and transformation", items: "Python with pandas, PySpark for the bigger jobs, dbt Core for models, tests and snapshots. DuckDB when it should run on a laptop, BigQuery and Airflow when it shouldn't." },
+  { group: "Data quality", items: "Automated checks on keys, values and tie-outs, exception tables people can work through, ground-truth scoring when the right answer is knowable." },
+  { group: "Lending and payments", items: "Payment reconciliation, duplicate and missing payments, loan application and repayment analytics, collections reporting, PAR and vintage analysis, A/B testing." },
+  { group: "Reporting", items: "Reporting tables and dashboards for operations and management, Tableau and Looker Studio, and charts that say one thing each." },
+  { group: "Working", items: "Git and GitHub Actions, writing things down so the next person doesn't have to ask." },
+];
+---
+<Base title="About" description="About Abdulrahman Aruna, a data analyst in Lagos working on lending and payments data, reconciliation and data quality." ogImage="og/about.png">
+  <header class="page-head">
+    <p class="label label--accent">About</p>
+    <h1>I'm Ray. I check the numbers before the numbers get used.</h1>
+  </header>
+
+  <div class="about-grid">
+    {hasPhoto ? (
+      <figure class="portrait">
+        <img src={url("ray.jpg")} alt="Abdulrahman Aruna" width="600" height="750" />
+      </figure>
+    ) : (
+      <aside class="nameplate portrait" aria-label="At a glance">
+        <span class="label">At a glance</span>
+        <span class="big">Abdulrahman Aruna</span>
+        Data analyst<br />
+        Lagos, Nigeria<br />
+        BSc Physics<br />
+        Open to relocation
+      </aside>
+    )}
+
+    <div class="prose">
+      <p>
+        I'm a data analyst in Lagos. My degree is in physics, and the habit it leaves you with,
+        not trusting a number until you know how it was measured, turns out to be most of the job. These days I
+        work with SQL, Python, PySpark and dbt, building the pipelines, transformations and quality
+        checks that sit between raw operational data and the reports people make decisions with.
+      </p>
+      <p>
+        Some of my most useful experience is in digital lending, where the data is small, frequent and
+        unforgiving. A repayment that doesn't post shows a paying customer in arrears. A duplicate
+        nobody catches takes money from someone who can't spare it. I've reconciled payments by hand, hunted
+        duplicates and missing records, and built the reporting tables that loan, repayment and
+        collections teams lean on. It's not glamorous
+        work. It matters a great deal.
+      </p>
+      <p>
+        Where I'm heading is further down the stack: analytics engineering, data engineering, credit
+        risk and fraud, the infrastructure that financial data runs on. The projects on this site
+        are me doing that in public, with the receipts attached.
+      </p>
+
+      <h2>Experience</h2>
+      <ul class="roles">
+        <li>
+          <h3>RiskGratis Technologies</h3>
+          <p class="where">Data Analyst</p>
+          <p>
+            SQL and PostgreSQL work across ERP, CRM, inventory and operational data: pipelines and
+            transformations, PySpark and dbt Core, automated data quality checks, large datasets and
+            the reporting built on them. And owning and coordinating the data work, not just doing
+            my piece of it.
+          </p>
+        </li>
+        <li>
+          <h3>MIM Finance</h3>
+          <p class="where">Digital lending and financial services</p>
+          <p>
+            Payment reconciliation, loan application and repayment analytics, duplicate and missing
+            payment records, reporting tables and dashboards, operational and collections
+            reporting, and A/B testing and business performance analysis.
+          </p>
+        </li>
+        <li>
+          <h3>Peercheck Africa</h3>
+          <p class="where">Data cleaning and quality</p>
+          <p>
+            Cleaned and deduplicated a directory of more than 36,000 companies, and worked on
+            detecting duplicate and spam reviews.
+          </p>
+        </li>
+        <li>
+          <h3>ZAQERIS Ai</h3>
+          <p class="where">Volunteer data work</p>
+          <p>
+            Cleaning and de-duplicating multilingual Wikipedia text across five languages. The
+            write-up is <a href={url("work/zaqeris-text-pipeline/")}>here</a>.
+          </p>
+        </li>
+      </ul>
+
+      <h2>What I work with</h2>
+      <dl class="skills">
+        {skills.map((s) => (
+          <div>
+            <dt class="label">{s.group}</dt>
+            <dd>{s.items}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <h2>Elsewhere</h2>
+      <p>
+        The code for everything here is on <a href={person.github}>GitHub</a>. I'm on
+        <a href={person.linkedin}> LinkedIn</a> too, though email
+        (<a href={`mailto:${person.email}`}>{person.email}</a>) is quicker. There's a plain
+        <a href={url("cv/")}> CV page</a> if you'd rather skim.
+      </p>
+    </div>
+  </div>
+</Base>

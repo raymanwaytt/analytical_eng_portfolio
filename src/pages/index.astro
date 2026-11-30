@@ -1,0 +1,49 @@
+---
+import Base from "../layouts/Base.astro";
+import WorkList from "../components/WorkList.astro";
+import { person, url } from "../lib/site";
+import { getWork } from "../lib/work";
+
+const work = (await getWork()).filter((w) => w.data.featured);
+---
+<Base>
+  <section class="lead">
+    <p class="label label--accent">Lagos, Nigeria</p>
+    <h1>Data analyst, lending and payments.</h1>
+    <div class="intro">
+      <p>
+        I work on the data underneath digital lending: repayments, reconciliations, loan books, and
+        the messy exports that sit between a payment gateway and a ledger. Most of my days go on SQL
+        and Python, making sure the numbers a team is about to argue over are the right numbers
+        before anybody draws a chart with them.
+      </p>
+      <p>
+        The projects below are the kind of work I'd want to inherit. Tested, written down, and honest
+        about where they break.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="selected">
+    <div class="section-head">
+      <h2 class="label" id="selected">Selected work</h2>
+      <a href={url("work/")}>Everything</a>
+    </div>
+    <WorkList items={work} />
+  </section>
+
+  <section class="contact-block" aria-labelledby="contact">
+    <div class="section-head">
+      <h2 class="label" id="contact">Get in touch</h2>
+    </div>
+    <p>
+      I'm open to analyst and analytics engineering roles in fintech, in Lagos or abroad. Email is
+      the quickest way to reach me, and I'll reply.
+    </p>
+    <dl class="facts">
+      <dt>Email</dt><dd><a href={`mailto:${person.email}`}>{person.email}</a></dd>
+      <dt>LinkedIn</dt><dd><a href={person.linkedin}>abdulrahman-aruna</a></dd>
+      <dt>GitHub</dt><dd><a href={person.github}>raymanwaytt</a></dd>
+    </dl>
+  </section>
+</Base>

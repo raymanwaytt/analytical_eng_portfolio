@@ -1,0 +1,96 @@
+---
+import Base from "../layouts/Base.astro";
+import { person, url } from "../lib/site";
+import { getWork } from "../lib/work";
+
+const work = await getWork();
+---
+<Base title="CV" description="CV of Abdulrahman Aruna, data analyst in Lagos: SQL, PostgreSQL, Python, PySpark and dbt, with experience in digital lending, payment reconciliation and data quality." ogImage="og/cv.png">
+  <div class="cv">
+    <header>
+      <p class="label label--accent">Curriculum vitae</p>
+      <h1 style="margin-top:0.6rem">{person.name}</h1>
+      <p class="dek" style="margin:0.4rem 0 0">Data analyst · {person.location} · open to relocation</p>
+      <ul class="contact-line">
+        <li><a href={`mailto:${person.email}`}>{person.email}</a></li>
+        <li><a href={person.linkedin}>linkedin.com/in/abdulrahman-aruna-4b564b327</a></li>
+        <li><a href={person.github}>github.com/raymanwaytt</a></li>
+      </ul>
+      <p class="print-note" style="margin-top:1rem">This page prints cleanly to A4 if you need a copy.</p>
+    </header>
+
+    <section class="measure" aria-labelledby="profile">
+      <div class="section-head"><h2 class="label" id="profile">Profile</h2></div>
+      <p>
+        Data analyst working in SQL, PostgreSQL, Python, PySpark and dbt, with hands-on experience in
+        digital lending: payment reconciliation, loan and repayment analytics, collections reporting
+        and data quality. Building towards analytics engineering, credit risk and fraud.
+      </p>
+    </section>
+
+    <section aria-labelledby="exp">
+      <div class="section-head"><h2 class="label" id="exp">Experience</h2></div>
+      <ul class="roles">
+        <li>
+          <h3>Data Analyst, RiskGratis Technologies</h3>
+          <ul class="plain">
+            <li>SQL and PostgreSQL across ERP, CRM, inventory and operational data.</li>
+            <li>Data pipelines and transformations with PySpark and dbt Core.</li>
+            <li>Automated data quality checks on large datasets, and the reporting built on them.</li>
+            <li>Ownership and coordination of the team's data work.</li>
+          </ul>
+        </li>
+        <li>
+          <h3>MIM Finance · digital lending</h3>
+          <ul class="plain">
+            <li>Payment reconciliation, including duplicate and missing payment records.</li>
+            <li>Loan application and repayment analytics; reporting tables and dashboards.</li>
+            <li>Operational analytics and collections reporting.</li>
+            <li>A/B testing and business performance analysis.</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Peercheck Africa</h3>
+          <ul class="plain">
+            <li>Cleaned and deduplicated a directory of 36,000+ companies.</li>
+            <li>Duplicate and spam review detection; data cleaning and QA.</li>
+          </ul>
+        </li>
+        <li>
+          <h3>ZAQERIS Ai · volunteer</h3>
+          <ul class="plain">
+            <li>Multilingual Wikipedia cleaning and de-duplication pipeline, five languages, 80,000 articles.</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="projects">
+      <div class="section-head"><h2 class="label" id="projects">Selected projects</h2></div>
+      <ul class="roles">
+        {work.map((w) => (
+          <li>
+            <h3><a href={url(`work/${w.id}/`)}>{w.data.title}</a>{w.data.data === "synthetic" && <> <span class="synthetic">Synthetic data</span></>}</h3>
+            <p style="margin:0.3rem 0 0">{w.data.result}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="skills">
+      <div class="section-head"><h2 class="label" id="skills">Skills</h2></div>
+      <dl class="facts">
+        <dt>Languages</dt><dd>SQL (PostgreSQL), Python</dd>
+        <dt>Data tools</dt><dd>dbt Core, PySpark, pandas, DuckDB, BigQuery, Airflow</dd>
+        <dt>Reporting</dt><dd>Tableau, Looker Studio, matplotlib</dd>
+        <dt>Practice</dt><dd>Reconciliation, data quality testing, dimensional modelling, cohort and vintage analysis, A/B testing</dd>
+        <dt>Engineering</dt><dd>Git, GitHub Actions, pytest</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="edu">
+      <div class="section-head"><h2 class="label" id="edu">Education</h2></div>
+      <p>BSc Physics</p>
+    </section>
+  </div>
+</Base>
