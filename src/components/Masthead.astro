@@ -1,0 +1,21 @@
+---
+import { person, url } from "../lib/site";
+
+const links = [
+  { href: url("work/"), label: "Work", match: "work" },
+  { href: url("about/"), label: "About", match: "about" },
+  { href: url("cv/"), label: "CV", match: "cv" },
+];
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL, "");
+const section = path.split("/")[0];
+---
+<header class="masthead">
+  <a class="masthead__name" href={url()}>{person.name}</a>
+  <nav aria-label="Main">
+    <ul>
+      {links.map((l) => (
+        <li><a href={l.href} aria-current={section === l.match ? "page" : undefined}>{l.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>
