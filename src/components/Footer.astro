@@ -1,11 +1,14 @@
 ---
-import { person } from "../lib/site";
+import { person, url } from "../lib/site";
 ---
-<footer class="footer">
-  <p style="margin:0">{person.name} · {person.location}</p>
-  <ul aria-label="Elsewhere">
-    <li><a href={`mailto:${person.email}`}>Email</a></li>
-    <li><a href={person.github}>GitHub</a></li>
-    <li><a href={person.linkedin}>LinkedIn</a></li>
-  </ul>
+<footer class="site-foot">
+  <div class="wrap">
+    <p>{person.name} · {person.location}</p>
+    <ul aria-label="Elsewhere">
+      <li><a class="pill" href={`mailto:${person.email}`}>Email</a></li>
+      <li><a class="pill" href={person.github}>GitHub</a></li>
+      <li><a class="pill" href={person.linkedin}>LinkedIn</a></li>
+      <li><a class="pill pill--butter" href={url("cv/")}>CV</a></li>
+    </ul>
+  </div>
 </footer>

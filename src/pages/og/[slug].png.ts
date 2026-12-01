@@ -3,10 +3,10 @@ import { ogImage } from "../../lib/og";
 import { getWork } from "../../lib/work";
 
 const fixed = [
-  { slug: "home", kicker: "Lagos, Nigeria", title: "Data analyst, lending and payments.", foot: "Selected work" },
-  { slug: "work", kicker: "Work", title: "Things I've built, and what they found.", foot: "Case studies" },
-  { slug: "about", kicker: "About", title: "I check the numbers before the numbers get used.", foot: "About" },
-  { slug: "cv", kicker: "Curriculum vitae", title: "Abdulrahman Aruna", foot: "Data analyst · Lagos" },
+  { slug: "home", kicker: "Lagos, Nigeria", title: "Data analyst, lending & payments.", foot: "Selected work", accent: "cobalt" },
+  { slug: "work", kicker: "Work", title: "Things I've built, and what they found.", foot: "Case studies", accent: "tangerine" },
+  { slug: "about", kicker: "About", title: "I check the numbers before the numbers get used.", foot: "About", accent: "emerald" },
+  { slug: "cv", kicker: "Curriculum vitae", title: "Abdulrahman Aruna", foot: "Data analyst · Lagos", accent: "butter" },
 ];
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -19,12 +19,13 @@ export const getStaticPaths: GetStaticPaths = async () => {
         kicker: w.data.kind,
         title: w.data.title,
         foot: w.data.data === "synthetic" ? "Case study · synthetic data" : "Case study · public data",
+        accent: w.data.accent,
       },
     })),
   ];
 };
 
 export const GET: APIRoute = async ({ props }) => {
-  const png = await ogImage(props as { kicker: string; title: string; foot: string });
+  const png = await ogImage(props as { kicker: string; title: string; foot: string; accent?: string });
   return new Response(new Uint8Array(png), { headers: { "Content-Type": "image/png" } });
 };
