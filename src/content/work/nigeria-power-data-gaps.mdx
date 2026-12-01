@@ -9,6 +9,20 @@ dataNote: "Ember, EIA, Our World in Data, NERC reports and IEA, World Bank and I
 stack: [Python, pandas, matplotlib, pypdf]
 repo: https://github.com/raymanwaytt/nigeria-power-data-gaps
 order: 3
+accent: emerald
+roles: ["analyst"]
+stats:
+  - {"value": 130, "label": "implied solar capacity factor in Ember's 2025 figures", "suffix": "%"}
+  - {"value": 6.35, "label": "TWh between Ember's 2025 total and NERC's", "decimals": 2}
+  - {"value": 1.53, "label": "TWh Ember-EIA gap in 2024, hiding bigger fuel gaps", "decimals": 2}
+  - {"value": 14.75, "label": "GWh between NERC's own 2025 quarters and its annual report", "decimals": 2}
+pipeline:
+  - {"name": "Download", "detail": "Ember, EIA, Our World in Data, NERC reports and three off-grid studies, all on 25 November 2026. The EIA file is rejected unless size and SHA-256 match."}
+  - {"name": "Slice", "detail": "Only the rows the code uses are committed, with a manifest of URLs, sizes and checksums for every full file."}
+  - {"name": "Extract", "detail": "Figures from the PDFs only enter a table when the script finds the phrase that contains them. A missing phrase stops the run."}
+  - {"name": "Compare", "detail": "Every pair of series kept side by side, named by vintage, with any gap split by fuel."}
+  - {"name": "Flag", "detail": "Physical checks, like a capacity factor above 50 per cent for solar, are flagged, never repaired."}
+  - {"name": "Report", "detail": "Tables and six figures rebuilt by one command, with no network needed."}
 ---
 import Figure from "../../components/Figure.astro";
 

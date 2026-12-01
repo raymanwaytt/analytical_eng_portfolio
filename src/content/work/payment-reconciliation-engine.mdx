@@ -9,6 +9,21 @@ dataNote: "Three months of seeded, Paystack-shaped transactions with defects pla
 stack: [Python, dbt, DuckDB, SQL, pytest, GitHub Actions]
 repo: https://github.com/raymanwaytt/payment-reconciliation-engine
 order: 1
+accent: cobalt
+roles: ["analyst", "analytics", "de"]
+stats:
+  - {"value": 96.69, "label": "of successful payments matched at the right amount", "suffix": "%", "decimals": 2}
+  - {"value": 820, "label": "planted defects found, out of 820"}
+  - {"value": 155, "label": "exceptions still open on 1 September"}
+  - {"value": 3562727, "label": "at risk in those open items", "prefix": "₦"}
+pipeline:
+  - {"name": "Exports", "detail": "A gateway CSV (Paystack-style by default), a ledger CSV and optional settlement batches. A YAML file maps your headers to the fields the engine needs."}
+  - {"name": "Ingest", "detail": "Validates and normalises. Missing columns, unreadable amounts or dates, duplicate references and mixed currencies stop the run, all listed at once with row numbers."}
+  - {"name": "Staging", "detail": "dbt on DuckDB turns the canonical CSVs into typed staging models. No database server to stand up, on a laptop or in CI."}
+  - {"name": "Exact match", "detail": "First pass: pair gateway and ledger on the payment reference. Cheap, unambiguous, and it handles most rows."}
+  - {"name": "Fallback match", "detail": "Whatever's left is paired on loan, amount (within a tolerance) and a time window, one-to-one, closest first. 309 matches on the default seed."}
+  - {"name": "Exceptions", "detail": "Eight break types, each with an owner, an amount, a next action and an age bucket: 0-1, 2-7, 8-30 and 30+ days."}
+  - {"name": "Worklist", "detail": "CSV plus a standalone HTML page, largest amount first, then oldest. Resolved items drop off when you pass the ops log."}
 ---
 import Figure from "../../components/Figure.astro";
 

@@ -1,36 +1,46 @@
 ---
 import Base from "../../layouts/Base.astro";
-import WorkList from "../../components/WorkList.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import RoleLens from "../../components/RoleLens.astro";
 import { getWork, smaller } from "../../lib/work";
 
 const work = await getWork();
 ---
 <Base title="Work" description="Case studies by Abdulrahman Aruna: payment reconciliation, a credit risk warehouse, Nigeria's electricity statistics and multilingual text cleaning." ogImage="og/work.png">
-  <header class="page-head">
-    <p class="label label--accent">Work</p>
-    <h1>Things I've built, and what they found.</h1>
-    <p class="dek">
-      Where the data's made up, it says so, in red, next to the title. Lending data is private for
-      good reason, so the lending projects run on generated data built to look like the real thing,
-      mistakes included.
+  <header class="page-hero">
+    <span class="pill pill--tangerine enter-pop" style="--r1:-2deg">Work</span>
+    <h1 class="enter" style="--d:120ms">Things I've built, and what they <span class="hl-box">found.</span></h1>
+    <p class="lede enter" style="--d:240ms">
+      Where the data's made up, there's a black "synthetic" tag on it. Lending data is private for good
+      reason, so the lending projects run on generated data built to look like the real thing, mistakes
+      included. The rest use public data, downloaded and checksummed.
     </p>
   </header>
 
-  <section aria-labelledby="cases">
-    <div class="section-head"><h2 class="label" id="cases">Case studies</h2></div>
-    <WorkList items={work} />
-  </section>
+  <div data-reveal><RoleLens scope="#lens-work" /></div>
+  <div id="lens-work">
+    <section class="sec" aria-label="Case studies">
+      <div class="cards">
+        {work.map((w, i) => <ProjectCard work={w} index={i} />)}
+      </div>
+    </section>
 
-  <section aria-labelledby="smaller" style="margin-top:4rem">
-    <div class="section-head"><h2 class="label" id="smaller">Earlier and smaller</h2></div>
-    <ul class="smaller">
-      {smaller.map((s) => (
-        <li>
-          <h3><a href={s.repo}>{s.title}</a> {s.synthetic && <span class="synthetic">Synthetic data</span>}</h3>
-          <p>{s.text}</p>
-          <p class="mono" style="font-size:0.78rem;color:var(--grey)">{s.stack}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
+    <section class="sec" aria-labelledby="smaller">
+      <div class="sec-head" data-reveal>
+        <div>
+          <p class="eyebrow">Earlier and smaller</p>
+          <h2 id="smaller" style="font-size:clamp(1.8rem,4vw,2.6rem)">Before the big ones</h2>
+        </div>
+      </div>
+      <div class="minis">
+        {smaller.map((s, i) => (
+          <a class="mini card" href={s.repo} data-roles={s.roles.join(" ")} data-reveal style={`--d:${i * 90}ms`}>
+            <h3>{s.title} {s.synthetic && <span class="synthetic">Synthetic data</span>}</h3>
+            <p>{s.text}</p>
+            <div class="pcard__foot">{s.stack.split(", ").map((t) => <span class="tag">{t}</span>)}<span class="pcard__go" aria-hidden="true" style="background:var(--butter-wash)">↗</span></div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
 </Base>

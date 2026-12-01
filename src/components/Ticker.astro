@@ -1,0 +1,9 @@
+---
+const items = ["SQL", "PostgreSQL", "Python", "PySpark", "dbt", "DuckDB", "pandas", "BigQuery", "Airflow", "GitHub Actions", "pytest", "Tableau", "Looker Studio"];
+---
+<div class="ticker" aria-label="Tools I work with">
+  <div class="ticker__track">
+    <ul>{items.map((i) => <li>{i}</li>)}</ul>
+    <ul aria-hidden="true">{items.map((i) => <li>{i}</li>)}</ul>
+  </div>
+</div>

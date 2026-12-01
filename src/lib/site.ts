@@ -18,3 +18,36 @@ export function url(path = ""): string {
   const clean = path.replace(/^\//, "");
   return clean ? `${base}/${clean}` : `${base}/`;
 }
+
+/** The role lens: pills recruiters can click to filter projects and skills. */
+export const roleLens = [
+  { key: "all", label: "All" },
+  { key: "analyst", label: "Data Analyst" },
+  { key: "analytics", label: "BI & Analytics Engineer" },
+  { key: "risk", label: "Risk & Credit" },
+  { key: "de", label: "Junior DE" },
+] as const;
+
+/** Tools and practices, tagged by the roles they matter most for. */
+export const skillChips: { label: string; roles: string[] }[] = [
+  { label: "SQL", roles: ["analyst", "analytics", "risk", "de"] },
+  { label: "PostgreSQL", roles: ["analyst", "analytics", "risk", "de"] },
+  { label: "Python", roles: ["analyst", "analytics", "risk", "de"] },
+  { label: "pandas", roles: ["analyst", "risk", "de"] },
+  { label: "PySpark", roles: ["de", "analytics"] },
+  { label: "dbt Core", roles: ["analytics", "de", "risk"] },
+  { label: "DuckDB", roles: ["analytics", "de"] },
+  { label: "BigQuery", roles: ["analytics", "de"] },
+  { label: "Airflow", roles: ["de"] },
+  { label: "GitHub Actions", roles: ["de", "analytics"] },
+  { label: "pytest", roles: ["de"] },
+  { label: "Tableau", roles: ["analyst", "analytics"] },
+  { label: "Looker Studio", roles: ["analyst", "analytics"] },
+  { label: "Payment reconciliation", roles: ["analyst", "risk"] },
+  { label: "PAR & vintage analysis", roles: ["risk", "analyst"] },
+  { label: "Cohorts & retention", roles: ["analyst", "analytics", "risk"] },
+  { label: "Data quality testing", roles: ["analyst", "analytics", "de", "risk"] },
+  { label: "Dimensional modelling", roles: ["analytics", "de"] },
+  { label: "A/B testing", roles: ["analyst"] },
+  { label: "Fraud modelling", roles: ["risk"] },
+];

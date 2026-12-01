@@ -1,49 +1,95 @@
 ---
 import Base from "../layouts/Base.astro";
-import WorkList from "../components/WorkList.astro";
-import { person, url } from "../lib/site";
+import ProjectCard from "../components/ProjectCard.astro";
+import RoleLens from "../components/RoleLens.astro";
+import ReconToy from "../components/ReconToy.astro";
+import Ticker from "../components/Ticker.astro";
+import { person, url, skillChips } from "../lib/site";
 import { getWork } from "../lib/work";
 
 const work = (await getWork()).filter((w) => w.data.featured);
+const counters = [
+  { to: 820, label: "planted payment defects caught" },
+  { to: 96.69, dec: 2, suf: "%", label: "of repayments matched" },
+  { to: 80000, label: "articles cleaned, five languages" },
+  { to: 130, suf: "%", label: "implied solar capacity factor in Ember's 2025 data" },
+];
+const fmt = (n: number, d = 0) => n.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
 ---
 <Base>
-  <section class="lead">
-    <p class="label label--accent">Lagos, Nigeria</p>
-    <h1>Data analyst, lending and payments.</h1>
-    <div class="intro">
-      <p>
-        I work on the data underneath digital lending: repayments, reconciliations, loan books, and
-        the messy exports that sit between a payment gateway and a ledger. Most of my days go on SQL
-        and Python, making sure the numbers a team is about to argue over are the right numbers
-        before anybody draws a chart with them.
+  <section class="hero">
+    <div>
+      <div class="hero__tags">
+        <span class="pill pill--emerald pill--live enter-pop" style="--d:80ms"><span class="dot"></span>Open to roles</span>
+        <span class="pill enter-pop" style="--d:160ms;--r1:-2deg">Lagos, Nigeria</span>
+        <span class="pill pill--butter enter-pop" style="--d:240ms;--r1:2deg">Open to relocation</span>
+      </div>
+      <h1>
+        <span class="line enter" style="--d:120ms">Data analyst,</span>
+        <span class="line enter" style="--d:240ms"><span class="hl-swash">lending<svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 22 C 60 6, 120 28, 180 14 S 270 8, 296 18" /></svg></span> &amp;</span>
+        <span class="line enter" style="--d:360ms;--r1:0deg"><span class="hl-box">payments.</span></span>
+      </h1>
+      <p class="hero__intro enter" style="--d:480ms">
+        I'm <strong>Abdulrahman Aruna</strong>, Ray to most people. I work on the data underneath digital
+        lending: repayments, reconciliations, loan books, and the messy exports sitting between a payment
+        gateway and a ledger. Mostly SQL and Python, making sure the numbers a team is about to argue over
+        are the right numbers. Tested. Written down. Honest about where it breaks.
       </p>
-      <p>
-        The projects below are the kind of work I'd want to inherit. Tested, written down, and honest
-        about where they break.
-      </p>
+      <div class="hero__ctas enter" style="--d:580ms">
+        <a class="btn" href={url("work/")} data-magnetic>See the work <span class="arrow">→</span></a>
+        <a class="btn btn--light" href={url("cv/")} data-magnetic>Read the CV</a>
+      </div>
+      <div class="counters enter" style="--d:680ms">
+        {counters.map((c) => (
+          <div class="counter">
+            <b data-count={c.to} data-decimals={c.dec ?? 0} data-suffix={c.suf ?? ""}>{fmt(c.to, c.dec ?? 0)}{c.suf ?? ""}</b>
+            <span>{c.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+    <ReconToy />
+  </section>
+
+  <Ticker />
+
+  <section class="sec" id="work" aria-labelledby="work-title">
+    <div class="sec-head" data-reveal>
+      <div>
+        <p class="eyebrow">Selected work</p>
+        <h2 id="work-title">Four projects, <em>receipts attached</em>.</h2>
+      </div>
+      <p>Pick the role you're hiring for and I'll light up what's relevant. Lending data is private for good reason, so the lending projects run on generated data, and they say so.</p>
+    </div>
+    <div data-reveal><RoleLens scope="#lens-home" /></div>
+    <div id="lens-home">
+      <div class="cards">
+        {work.map((w, i) => <ProjectCard work={w} index={i} />)}
+      </div>
+      <div class="sec-head" style="margin-top:3rem" data-reveal>
+        <div>
+          <p class="eyebrow">Toolbox</p>
+          <h2 style="font-size:clamp(1.7rem,3.6vw,2.4rem)">What I reach for</h2>
+        </div>
+      </div>
+      <div class="skills-cloud" data-reveal>
+        {skillChips.map((s) => <span class="pill" data-roles={s.roles.join(" ")}>{s.label}</span>)}
+      </div>
     </div>
   </section>
 
-  <section aria-labelledby="selected">
-    <div class="section-head">
-      <h2 class="label" id="selected">Selected work</h2>
-      <a href={url("work/")}>Everything</a>
+  <section class="sec" aria-labelledby="contact">
+    <div class="slab" data-reveal>
+      <svg class="slab__star" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" stroke="#151313" stroke-width="2" d="M50 2 L58 36 L92 22 L66 48 L98 62 L62 64 L70 98 L50 70 L30 98 L38 64 L2 62 L34 48 L8 22 L42 36 Z"/></svg>
+      <div>
+        <h2 id="contact">Hiring for lending, payments or risk data?</h2>
+        <p>I'm open to analyst and analytics engineering roles in fintech, in Lagos or abroad. Email's the quickest way to reach me, and I'll reply.</p>
+      </div>
+      <div class="slab__actions">
+        <button type="button" class="btn copy-email" data-copy={person.email} data-magnetic><span data-copy-label>Copy {person.email}</span></button>
+        <a class="btn btn--light" href={person.linkedin}>LinkedIn <span class="arrow">↗</span></a>
+        <a class="btn btn--light" href={person.github}>GitHub <span class="arrow">↗</span></a>
+      </div>
     </div>
-    <WorkList items={work} />
-  </section>
-
-  <section class="contact-block" aria-labelledby="contact">
-    <div class="section-head">
-      <h2 class="label" id="contact">Get in touch</h2>
-    </div>
-    <p>
-      I'm open to analyst and analytics engineering roles in fintech, in Lagos or abroad. Email is
-      the quickest way to reach me, and I'll reply.
-    </p>
-    <dl class="facts">
-      <dt>Email</dt><dd><a href={`mailto:${person.email}`}>{person.email}</a></dd>
-      <dt>LinkedIn</dt><dd><a href={person.linkedin}>abdulrahman-aruna</a></dd>
-      <dt>GitHub</dt><dd><a href={person.github}>raymanwaytt</a></dd>
-    </dl>
   </section>
 </Base>

@@ -9,6 +9,21 @@ dataNote: "Random samples of the wikimedia/wikipedia 20231101 dumps, pinned to o
 stack: [Python, Lingua, MinHash LSH, pandas, PyArrow, NumPy]
 repo: https://github.com/raymanwaytt/zaqeris-text-pipeline
 order: 4
+accent: vermilion
+roles: ["analyst", "de"]
+stats:
+  - {"value": 80000, "label": "Wikipedia articles sampled"}
+  - {"value": 5, "label": "languages, each with its own thresholds"}
+  - {"value": 66830, "label": "articles kept"}
+  - {"value": 83.5, "label": "kept overall, every removal logged", "suffix": "%", "decimals": 1}
+pipeline:
+  - {"name": "Sample", "detail": "A seeded random sample over every row of each pinned dump, read one 1,000-row group at a time."}
+  - {"name": "Tables", "detail": "Leftover wikitable markup becomes one plain line of cells per row instead of the page being dropped."}
+  - {"name": "Exact dedup", "detail": "SHA-1 of the full text. Swahili loses 10.8 per cent here, mostly river stubs with identical text."}
+  - {"name": "Near dedup", "detail": "MinHash on character 5-grams, 128 permutations, LSH at Jaccard 0.8, then a real similarity check before dropping."}
+  - {"name": "Language ID", "detail": "Lingua against realistic neighbours, then the opening paragraph, then function words. All three must agree before a page goes."}
+  - {"name": "Quality", "detail": "Per-language minimum length, letter share, repeated lines and symbol-only openings."}
+  - {"name": "Kept", "detail": "66,830 of 80,000, with filter stats that a checker confirms add up: start, minus removals, equals kept."}
 ---
 import Figure from "../../components/Figure.astro";
 

@@ -9,6 +9,20 @@ dataNote: "Generated with a Python script to look like a lender's operational da
 stack: [Python, PostgreSQL, dbt Core, dbt_utils, dbt_expectations, SQL]
 repo: https://github.com/raymanwaytt/credit-risk-analytics
 order: 2
+accent: tangerine
+roles: ["analyst", "analytics", "risk"]
+stats:
+  - {"value": 20000, "label": "synthetic borrowers"}
+  - {"value": 26849, "label": "loans on the book"}
+  - {"value": 125888, "label": "repayments to reconcile"}
+  - {"value": 5, "label": "decision marts, plus data-quality marts"}
+pipeline:
+  - {"name": "Bronze", "detail": "Eight OLTP-style CSV extracts land in PostgreSQL as they arrive: customers, profiles, applications, decisions, loans, schedules, payments, ledger entries."}
+  - {"name": "Staging", "detail": "dbt views, one to one with bronze: types cast, columns renamed, light derived fields."}
+  - {"name": "Intermediate", "detail": "Ephemeral models for the logic several marts share: payment aggregates, customer loan history, the loan performance bridge."}
+  - {"name": "Core", "detail": "Conformed dimensions and facts, a daily loan balance table, and type 2 customer history from a dbt snapshot."}
+  - {"name": "Analytics", "detail": "The decision tables: portfolio risk (PAR30/60/90), vintage curves, cohorts, customer lifetime value and channel performance."}
+  - {"name": "Data quality", "detail": "Orphaned records, timeline violations and a pass/warn/fail scorecard, sitting beside the risk numbers. Test failures are stored, not just printed."}
 ---
 
 ## The problem
