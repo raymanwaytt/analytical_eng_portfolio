@@ -17,103 +17,90 @@ const skills = [
 ];
 ---
 <Base title="About" description="About Abdulrahman Aruna, a data analyst in Lagos working on lending and payments data, reconciliation and data quality." ogImage="og/about.png">
-  <header class="page-head">
-    <p class="label label--accent">About</p>
-    <h1>I'm Ray. I check the numbers before the numbers get used.</h1>
+  <header class="page-hero">
+    <span class="pill pill--cobalt enter-pop" style="--r1:-2deg">About</span>
+    <h1 class="enter" style="--d:120ms">I'm Ray. I check the numbers <span class="hl-box">before</span> they get used.</h1>
   </header>
 
-  <div class="about-grid">
-    {hasPhoto ? (
-      <figure class="portrait">
-        <img src={url("ray.jpg")} alt="Abdulrahman Aruna" width="600" height="750" />
+  <div class="about">
+    <div class="frame-col enter" style="--d:300ms">
+      <figure class="photo-frame">
+        {hasPhoto ? (
+          <img src={url("ray.jpg")} alt="Abdulrahman Aruna" width="600" height="750" />
+        ) : (
+          <div class="plate" role="img" aria-label="Monogram: AA"><span>AA</span><i>Lagos, NG</i></div>
+        )}
+        <figcaption>Abdulrahman Aruna</figcaption>
       </figure>
-    ) : (
-      <aside class="nameplate portrait" aria-label="At a glance">
-        <span class="label">At a glance</span>
-        <span class="big">Abdulrahman Aruna</span>
-        Data analyst<br />
-        Lagos, Nigeria<br />
-        BSc Physics<br />
-        Open to relocation
-      </aside>
-    )}
+      <div class="glance">
+        <span class="pill pill--butter">Data analyst</span>
+        <span class="pill">Lagos, Nigeria</span>
+        <span class="pill pill--emerald">Open to relocation</span>
+        <span class="pill pill--tangerine">BSc Physics</span>
+      </div>
+    </div>
 
-    <div class="prose">
-      <p>
+    <div class="about-body">
+      <p class="lead" data-reveal>
         I'm a data analyst in Lagos. My degree is in physics, and the habit it leaves you with,
-        not trusting a number until you know how it was measured, turns out to be most of the job. These days I
-        work with SQL, Python, PySpark and dbt, building the pipelines, transformations and quality
-        checks that sit between raw operational data and the reports people make decisions with.
+        not trusting a number until you know how it was measured, turns out to be most of the job.
       </p>
-      <p>
+      <p data-reveal>
+        These days I work with SQL, Python, PySpark and dbt, building the pipelines, transformations and
+        quality checks that sit between raw operational data and the reports people make decisions with.
+      </p>
+      <p data-reveal>
         Some of my most useful experience is in digital lending, where the data is small, frequent and
-        unforgiving. A repayment that doesn't post shows a paying customer in arrears. A duplicate
-        nobody catches takes money from someone who can't spare it. I've reconciled payments by hand, hunted
-        duplicates and missing records, and built the reporting tables that loan, repayment and
-        collections teams lean on. It's not glamorous
-        work. It matters a great deal.
+        unforgiving. A repayment that doesn't post shows a paying customer in arrears. A duplicate nobody
+        catches takes money from someone who can't spare it. I've reconciled payments by hand, hunted
+        duplicates and missing records, and built the reporting tables that loan, repayment and collections
+        teams lean on. Not glamorous. It matters a great deal.
       </p>
-      <p>
-        Where I'm heading is further down the stack: analytics engineering, data engineering, credit
-        risk and fraud, the infrastructure that financial data runs on. The projects on this site
-        are me doing that in public, with the receipts attached.
+      <p data-reveal>
+        Where I'm heading is further down the stack: analytics engineering, data engineering, credit risk
+        and fraud, the infrastructure financial data runs on. The <a href={url("work/")}>projects on this site</a> are
+        me doing that in public, with the receipts attached.
       </p>
 
-      <h2>Experience</h2>
-      <ul class="roles">
-        <li>
+      <h2 data-reveal>Where I've worked</h2>
+      <div class="roles-grid">
+        <div class="role" data-reveal>
           <h3>RiskGratis Technologies</h3>
           <p class="where">Data Analyst</p>
-          <p>
-            SQL and PostgreSQL work across ERP, CRM, inventory and operational data: pipelines and
-            transformations, PySpark and dbt Core, automated data quality checks, large datasets and
-            the reporting built on them. And owning and coordinating the data work, not just doing
-            my piece of it.
-          </p>
-        </li>
-        <li>
+          <p>SQL and PostgreSQL across ERP, CRM, inventory and operational data: pipelines and transformations, PySpark and dbt Core, automated data quality checks, large datasets and the reporting built on them. And owning and coordinating the data work, not just doing my piece of it.</p>
+        </div>
+        <div class="role" data-reveal style="--d:90ms">
           <h3>MIM Finance</h3>
-          <p class="where">Digital lending and financial services</p>
-          <p>
-            Payment reconciliation, loan application and repayment analytics, duplicate and missing
-            payment records, reporting tables and dashboards, operational and collections
-            reporting, and A/B testing and business performance analysis.
-          </p>
-        </li>
-        <li>
+          <p class="where">Digital lending</p>
+          <p>Payment reconciliation, loan application and repayment analytics, duplicate and missing payment records, reporting tables and dashboards, collections reporting, A/B testing and business performance analysis.</p>
+        </div>
+        <div class="role" data-reveal>
           <h3>Peercheck Africa</h3>
           <p class="where">Data cleaning and quality</p>
-          <p>
-            Cleaned and deduplicated a directory of more than 36,000 companies, and worked on
-            detecting duplicate and spam reviews.
-          </p>
-        </li>
-        <li>
+          <p>Cleaned and deduplicated a directory of more than 36,000 companies, and worked on detecting duplicate and spam reviews.</p>
+        </div>
+        <div class="role" data-reveal style="--d:90ms">
           <h3>ZAQERIS Ai</h3>
           <p class="where">Volunteer data work</p>
-          <p>
-            Cleaning and de-duplicating multilingual Wikipedia text across five languages. The
-            write-up is <a href={url("work/zaqeris-text-pipeline/")}>here</a>.
-          </p>
-        </li>
-      </ul>
+          <p>Cleaning and de-duplicating multilingual Wikipedia text in five languages. <a href={url("work/zaqeris-text-pipeline/")}>The write-up is here.</a></p>
+        </div>
+      </div>
 
-      <h2>What I work with</h2>
-      <dl class="skills">
-        {skills.map((s) => (
-          <div>
-            <dt class="label">{s.group}</dt>
+      <h2 data-reveal>What I work with</h2>
+      <dl class="skill-groups">
+        {skills.map((s, i) => (
+          <div data-reveal style={`--d:${(i % 2) * 80}ms`}>
+            <dt>{s.group}</dt>
             <dd>{s.items}</dd>
           </div>
         ))}
       </dl>
 
-      <h2>Elsewhere</h2>
-      <p>
-        The code for everything here is on <a href={person.github}>GitHub</a>. I'm on
-        <a href={person.linkedin}> LinkedIn</a> too, though email
-        (<a href={`mailto:${person.email}`}>{person.email}</a>) is quicker. There's a plain
-        <a href={url("cv/")}> CV page</a> if you'd rather skim.
+      <h2 data-reveal>Say hello</h2>
+      <p data-reveal>
+        Email's quickest: <a href={`mailto:${person.email}`}>{person.email}</a>. The code for everything
+        here is on <a href={person.github}>GitHub</a>, I'm on <a href={person.linkedin}>LinkedIn</a>, and
+        there's a <a href={url("cv/")}>printable CV</a> if you'd rather skim.
       </p>
     </div>
   </div>

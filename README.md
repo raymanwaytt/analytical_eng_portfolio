@@ -2,7 +2,7 @@
 
 The source for [raymanwaytt.github.io/analytical_eng_portfolio](https://raymanwaytt.github.io/analytical_eng_portfolio/).
 
-It's a static [Astro](https://astro.build) site. Every page is plain HTML at build time, so search engines and link previews see the actual words, and the only JavaScript on it is none. Fonts (Source Serif 4, IBM Plex Sans, IBM Plex Mono) are self-hosted through Fontsource, so nothing loads from a third party.
+It's a static [Astro](https://astro.build) site. Every page is plain HTML at build time, so search engines and link previews see the actual words. One small script adds the fun on top: the reconciliation toy on the home page, the role filter, counters, scroll reveals, card tilt, clickable pipeline diagrams and a chart lightbox. Switch JavaScript off and everything still reads fine, and it all calms down if your system asks for reduced motion. Fonts (Bricolage Grotesque, DM Sans, JetBrains Mono) are self-hosted through Fontsource, so nothing loads from a third party.
 
 ## Run it
 
