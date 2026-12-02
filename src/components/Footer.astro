@@ -3,12 +3,12 @@ import { person, url } from "../lib/site";
 ---
 <footer class="site-foot">
   <div class="wrap">
-    <p>{person.name} · {person.location}</p>
+    <p><span class="brand__mark" aria-hidden="true">AA</span>{person.name} <span class="muted">· {person.location}</span></p>
     <ul aria-label="Elsewhere">
-      <li><a class="pill" href={`mailto:${person.email}`}>Email</a></li>
-      <li><a class="pill" href={person.github}>GitHub</a></li>
-      <li><a class="pill" href={person.linkedin}>LinkedIn</a></li>
-      <li><a class="pill pill--butter" href={url("cv/")}>CV</a></li>
+      <li><a class="link" href={`mailto:${person.email}`}>Email</a></li>
+      <li><a class="link" href={person.github}>GitHub</a></li>
+      <li><a class="link" href={person.linkedin}>LinkedIn</a></li>
+      <li><a class="link" href={url("cv/")}>CV</a></li>
     </ul>
   </div>
 </footer>

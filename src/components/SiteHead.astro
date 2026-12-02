@@ -16,12 +16,13 @@ const section = path.split("/")[0];
       <span class="brand__name">{person.name}</span>
     </a>
     <nav class="nav" aria-label="Main">
-      <ul>
+      <ul data-glide="nav">
+        <span class="glide" aria-hidden="true"></span>
         {links.map((l) => (
           <li><a href={l.href} aria-current={section === l.match ? "page" : undefined}>{l.label}</a></li>
         ))}
-        <li><a class="nav__cta" href={`mailto:${person.email}`} data-magnetic>Say hello</a></li>
       </ul>
+      <a class="btn btn--sm" href={`mailto:${person.email}`}>Get in touch</a>
     </nav>
   </div>
 </header>
