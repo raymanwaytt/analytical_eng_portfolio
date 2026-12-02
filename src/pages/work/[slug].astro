@@ -19,24 +19,22 @@ const d = entry.data;
 const repoName = d.repo.replace("https://github.com/", "");
 const fmt = (n: number, dec: number) => n.toLocaleString("en-GB", { minimumFractionDigits: dec, maximumFractionDigits: dec });
 const roleNames = d.roles.map((r) => roleLens.find((x) => x.key === r)?.label).filter(Boolean);
-const wash = { cobalt: "var(--cobalt-wash)", tangerine: "var(--tangerine-wash)", emerald: "var(--emerald-wash)", vermilion: "var(--vermilion-wash)", butter: "var(--butter-wash)" }[d.accent];
 const toc = headings.filter((h) => h.depth === 2);
 ---
 <Base title={d.title} description={d.description} ogImage={`og/${entry.id}.png`} type="article" progress>
-  <article style={`--wash:${wash}`}>
-    <header class="case-hero enter" data-accent={d.accent}>
-      <div class="crumbs">
-        <a class="pill" href={url("work/")}>← All work</a>
-        <span class="pill pill--ghost" style="border-color:currentColor;color:inherit">{d.kind}</span>
-        {d.data === "synthetic" && <span class="synthetic">Synthetic data</span>}
-        {d.data === "public" && <span class="synthetic synthetic--public">Public data</span>}
+  <article>
+    <header class="case-hero">
+      <div class="crumbs enter">
+        <a class="link-back" href={url("work/")}><span class="arrow" aria-hidden="true">←</span> All work</a>
+        <span class="crumb-sep">/</span>
+        <span>{d.kind}</span>
       </div>
-      <h1>{d.title}</h1>
-      <p class="dek">{d.dek}</p>
-      <dl class="facts-row">
-        <div><dt>The data</dt><dd>{d.dataNote}</dd></div>
-        <div><dt>Stack</dt><dd>{d.stack.map((t) => <span class="tag">{t}</span>)}</dd></div>
-        <a class="btn btn--butter" href={d.repo} data-magnetic>Code on GitHub <span class="arrow">↗</span></a>
+      <h1 class="enter" style="--d:70ms">{d.title}</h1>
+      <p class="dek enter" style="--d:140ms">{d.dek}</p>
+      <dl class="meta-grid surface enter" style="--d:210ms">
+        <div><dt>Data</dt><dd>{d.data === "synthetic" ? <span class="badge">Synthetic</span> : <span class="badge badge--public">Public</span>}<span class="meta-note">{d.dataNote}</span></dd></div>
+        <div><dt>Stack</dt><dd class="tags">{d.stack.map((t) => <span class="tag">{t}</span>)}</dd></div>
+        <div><dt>Source</dt><dd><a class="btn btn--sm" href={d.repo}>Code on GitHub <span class="arrow" aria-hidden="true">↗</span></a><span class="repo">{repoName}</span></dd></div>
       </dl>
     </header>
 
@@ -55,8 +53,8 @@ const toc = headings.filter((h) => h.depth === 2);
       <nav class="toc" aria-label="On this page" data-toc>
         <p class="eyebrow">On this page</p>
         <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
-        <p class="eyebrow" style="margin-top:1.5rem">Useful for</p>
-        <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.5rem">{roleNames.map((r) => <span class="pill" style="font-size:0.74rem">{r}</span>)}</div>
+        <p class="eyebrow toc__sub">Useful for</p>
+        <ul class="toc__roles">{roleNames.map((r) => <li>{r}</li>)}</ul>
       </nav>
       <div class="prose">
         <Content />
@@ -64,8 +62,8 @@ const toc = headings.filter((h) => h.depth === 2);
     </div>
 
     <nav class="pager" aria-label="More projects">
-      <a class="prev" href={url(`work/${prev.id}/`)} ><small>← Previous</small><b>{prev.data.title}</b></a>
-      <a class="next" href={url(`work/${next.id}/`)} ><small>Next →</small><b>{next.data.title}</b></a>
+      <a class="prev" href={url(`work/${prev.id}/`)} ><small><span class="arrow" aria-hidden="true">←</span> Previous</small><b>{prev.data.title}</b></a>
+      <a class="next" href={url(`work/${next.id}/`)} ><small>Next <span class="arrow" aria-hidden="true">→</span></small><b>{next.data.title}</b></a>
     </nav>
   </article>
 </Base>

@@ -7,8 +7,8 @@ const work = await getWork();
 ---
 <Base title="CV" description="CV of Abdulrahman Aruna, data analyst in Lagos: SQL, PostgreSQL, Python, PySpark and dbt, with experience in digital lending, payment reconciliation and data quality." ogImage="og/cv.png">
   <div class="cv-tools enter">
-    <button type="button" class="btn btn--butter" onclick="window.print()">Print or save as PDF</button>
-    <a class="btn btn--light" href={`mailto:${person.email}`}>Email me</a>
+    <button type="button" class="btn btn--primary" onclick="window.print()">Print or save as PDF</button>
+    <a class="btn" href={`mailto:${person.email}`}>Email me</a>
   </div>
   <div class="cv-sheet enter" style="--d:120ms">
     <header>
@@ -69,7 +69,7 @@ const work = await getWork();
       <h2>Selected projects</h2>
       {work.map((w) => (
         <div class="cv-item">
-          <h3><a href={url(`work/${w.id}/`)}>{w.data.title}</a>{w.data.data === "synthetic" && <> <span class="synthetic">Synthetic data</span></>}</h3>
+          <h3><a href={url(`work/${w.id}/`)}>{w.data.title}</a>{w.data.data === "synthetic" && <> <span class="badge">Synthetic data</span></>}</h3>
           <p>{w.data.result}</p>
         </div>
       ))}

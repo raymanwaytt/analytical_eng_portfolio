@@ -18,26 +18,26 @@ const skills = [
 ---
 <Base title="About" description="About Abdulrahman Aruna, a data analyst in Lagos working on lending and payments data, reconciliation and data quality." ogImage="og/about.png">
   <header class="page-hero">
-    <span class="pill pill--cobalt enter-pop" style="--r1:-2deg">About</span>
-    <h1 class="enter" style="--d:120ms">I'm Ray. I check the numbers <span class="hl-box">before</span> they get used.</h1>
+    <p class="eyebrow enter">About</p>
+    <h1 class="enter" style="--d:80ms">I'm Ray. I check the numbers <span class="accent">before</span> they get used.</h1>
   </header>
 
   <div class="about">
-    <div class="frame-col enter" style="--d:300ms">
+    <div class="frame-col enter" style="--d:180ms">
       <figure class="photo-frame">
         {hasPhoto ? (
           <img src={url("ray.jpg")} alt="Abdulrahman Aruna" width="600" height="750" />
         ) : (
-          <div class="plate" role="img" aria-label="Monogram: AA"><span>AA</span><i>Lagos, NG</i></div>
+          <div class="plate" role="img" aria-label="Monogram: AA"><span>AA</span></div>
         )}
-        <figcaption>Abdulrahman Aruna</figcaption>
+        <figcaption><b>Abdulrahman Aruna</b><span>Data analyst · Lagos, NG</span></figcaption>
       </figure>
-      <div class="glance">
-        <span class="pill pill--butter">Data analyst</span>
-        <span class="pill">Lagos, Nigeria</span>
-        <span class="pill pill--emerald">Open to relocation</span>
-        <span class="pill pill--tangerine">BSc Physics</span>
-      </div>
+      <dl class="glance">
+        <div><dt>Role</dt><dd>Data analyst</dd></div>
+        <div><dt>Based in</dt><dd>Lagos, Nigeria</dd></div>
+        <div><dt>Open to</dt><dd>Relocation</dd></div>
+        <div><dt>Degree</dt><dd>BSc Physics</dd></div>
+      </dl>
     </div>
 
     <div class="about-body">
@@ -64,22 +64,22 @@ const skills = [
 
       <h2 data-reveal>Where I've worked</h2>
       <div class="roles-grid">
-        <div class="role" data-reveal>
+        <div class="role surface" data-spot data-reveal>
           <h3>RiskGratis Technologies</h3>
           <p class="where">Data Analyst</p>
           <p>SQL and PostgreSQL across ERP, CRM, inventory and operational data: pipelines and transformations, PySpark and dbt Core, automated data quality checks, large datasets and the reporting built on them. And owning and coordinating the data work, not just doing my piece of it.</p>
         </div>
-        <div class="role" data-reveal style="--d:90ms">
+        <div class="role surface" data-spot data-reveal style="--d:90ms">
           <h3>MIM Finance</h3>
           <p class="where">Digital lending</p>
           <p>Payment reconciliation, loan application and repayment analytics, duplicate and missing payment records, reporting tables and dashboards, collections reporting, A/B testing and business performance analysis.</p>
         </div>
-        <div class="role" data-reveal>
+        <div class="role surface" data-spot data-reveal>
           <h3>Peercheck Africa</h3>
           <p class="where">Data cleaning and quality</p>
           <p>Cleaned and deduplicated a directory of more than 36,000 companies, and worked on detecting duplicate and spam reviews.</p>
         </div>
-        <div class="role" data-reveal style="--d:90ms">
+        <div class="role surface" data-spot data-reveal style="--d:90ms">
           <h3>ZAQERIS Ai</h3>
           <p class="where">Volunteer data work</p>
           <p>Cleaning and de-duplicating multilingual Wikipedia text in five languages. <a href={url("work/zaqeris-text-pipeline/")}>The write-up is here.</a></p>
