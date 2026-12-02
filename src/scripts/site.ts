@@ -71,28 +71,48 @@ if ("IntersectionObserver" in window && !reduce) {
   $$("[data-count]").forEach(runCounter);
 }
 
-/* ---- tilt cards ---- */
+/* ---- cursor spotlight on surfaces ---- */
 if (finePointer && !reduce) {
-  $$("[data-tilt]").forEach((el) => {
+  $$("[data-spot]").forEach((el) => {
     el.addEventListener("pointermove", (e) => {
       const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      el.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translate(-3px,-4px)`;
+      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--my", `${e.clientY - r.top}px`);
     });
-    el.addEventListener("pointerleave", () => { el.style.transform = ""; });
-  });
-  /* ---- magnetic buttons ---- */
-  $$("[data-magnetic]").forEach((el) => {
-    el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      const x = e.clientX - (r.left + r.width / 2);
-      const y = e.clientY - (r.top + r.height / 2);
-      el.style.transform = `translate(${(x * 0.22).toFixed(1)}px, ${(y * 0.3).toFixed(1)}px)`;
-    });
-    el.addEventListener("pointerleave", () => { el.style.transform = ""; });
   });
 }
+
+/* ---- sliding indicators (nav, segmented controls) ---- */
+const activeSel = '[aria-pressed="true"], [aria-selected="true"], [aria-current="page"]';
+const glides: Array<() => void> = [];
+$$("[data-glide]").forEach((group) => {
+  const glide = group.querySelector<HTMLElement>(".glide");
+  if (!glide) return;
+  const place = (target: HTMLElement | null, instant = false) => {
+    if (!target) { glide.style.opacity = "0"; return; }
+    const g = group.getBoundingClientRect();
+    const r = target.getBoundingClientRect();
+    if (instant) glide.style.transition = "none";
+    glide.style.opacity = "1";
+    glide.style.width = `${r.width}px`;
+    glide.style.height = `${r.height}px`;
+    glide.style.transform = `translate(${r.left - g.left - group.clientLeft}px, ${r.top - g.top - group.clientTop}px)`;
+    if (instant) { void glide.offsetWidth; glide.style.transition = ""; }
+  };
+  const current = () => group.querySelector<HTMLElement>(activeSel);
+  const sync = (instant = false) => place(current(), instant);
+  glides.push(() => sync(true));
+  sync(true);
+  group.addEventListener("click", () => requestAnimationFrame(() => sync()));
+  if (group.dataset.glide === "nav" && finePointer) {
+    $$<HTMLElement>("a", group).forEach((a) => a.addEventListener("pointerenter", () => place(a)));
+    group.addEventListener("pointerleave", () => sync());
+  }
+  group.classList.add("has-glide");
+});
+const resync = () => glides.forEach((f) => f());
+window.addEventListener("resize", resync);
+document.fonts?.ready.then(resync);
 
 /* ---- role lens ---- */
 $$("[data-lens]").forEach((lens) => {
@@ -104,7 +124,7 @@ $$("[data-lens]").forEach((lens) => {
     buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === role)));
     const items = $$("[data-roles]", scope);
     let hits = 0;
-    const cards = items.filter((i) => !i.classList.contains("pill"));
+    const cards = items.filter((i) => !i.classList.contains("chip"));
     items.forEach((i) => {
       const ok = role === "all" || (i.dataset.roles || "").split(" ").includes(role);
       i.dataset.match = String(ok);
@@ -121,14 +141,15 @@ const toy = document.querySelector<HTMLElement>("[data-toy]");
 if (toy) {
   const data = JSON.parse(toy.querySelector("[data-toy-data]")!.textContent || "{}");
   const naira = (n: number) => "₦" + n.toLocaleString("en-GB");
-  const colour = (v: number) => (v >= 0.999 ? "var(--emerald)" : v >= 0.9 ? "var(--tangerine)" : "var(--vermilion)");
-  const pillClass = (v: number) => (v >= 0.999 ? "pill--emerald" : v >= 0.9 ? "pill--tangerine" : "pill--vermilion");
+  const tone = (v: number) => (v >= 0.999 ? "good" : v >= 0.9 ? "warn" : "bad");
+  const status = toy.querySelector<HTMLElement>(".status")!;
 
   // tabs
   const tabs = $$<HTMLButtonElement>("[data-tab]", toy);
   tabs.forEach((t) => t.addEventListener("click", () => {
     tabs.forEach((x) => x.setAttribute("aria-selected", String(x === t)));
     $$<HTMLElement>("[data-panel]", toy).forEach((p) => { p.hidden = p.dataset.panel !== t.dataset.tab; });
+    requestAnimationFrame(resync);
   }));
 
   // window toggle
@@ -157,10 +178,10 @@ if (toy) {
       const v = w[m.dataset.meter!];
       const fill = m.querySelector<HTMLElement>(".fill")!;
       fill.style.setProperty("--v", String(v));
-      fill.style.setProperty("--c", colour(v));
+      m.dataset.tone = tone(v);
       m.querySelector<HTMLElement>("[data-val]")!.textContent = v.toFixed(3);
     });
-    pill.className = "pill " + pillClass(Math.min(w.precision, w.recall));
+    status.dataset.tone = tone(Math.min(w.precision, w.recall));
     pill.textContent = w.label;
     note.textContent = w.note;
   }));
@@ -177,7 +198,7 @@ if (toy) {
     openL.textContent = `open of ${data.totals.raised} raised`;
     riskEl.textContent = naira(data.totals.atRisk);
     oldEl.textContent = String(data.totals.old);
-    act.textContent = "Click a type to see who owns it and what they do next.";
+    act.textContent = "Select a type to see who owns it and what they do next.";
   };
   excButtons.forEach((b) => b.addEventListener("click", () => {
     const on = b.getAttribute("aria-pressed") !== "true";
@@ -201,10 +222,15 @@ $$("[data-flow]").forEach((flow) => {
   const name = flow.querySelector<HTMLElement>("[data-flow-name]")!;
   const detail = flow.querySelector<HTMLElement>("[data-flow-detail]")!;
   const panel = name.parentElement!;
+  const idx = flow.querySelector<HTMLElement>("[data-flow-idx]");
   const buttons = $$<HTMLButtonElement>("button[data-name]", flow);
+  const total = String(buttons.length).padStart(2, "0");
   const select = (b: HTMLButtonElement) => {
     if (b.getAttribute("aria-pressed") === "true") return;
-    buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    const at = buttons.indexOf(b);
+    buttons.forEach((x, i) => { x.setAttribute("aria-pressed", String(x === b)); x.dataset.done = String(i < at); });
+    flow.style.setProperty("--progress", String(at / buttons.length));
+    if (idx) idx.textContent = `${b.dataset.step} / ${total}`;
     name.textContent = b.dataset.name!;
     detail.textContent = b.dataset.detail!;
     panel.classList.remove("is-swap");
@@ -222,7 +248,7 @@ const zooms = $$<HTMLButtonElement>("[data-zoom]");
 if (zooms.length) {
   const dlg = document.createElement("dialog");
   dlg.className = "lightbox";
-  dlg.innerHTML = '<img alt="" /><div class="lightbox__bar"><span></span><button type="button" class="pill pill--butter">Close</button></div>';
+  dlg.innerHTML = '<div class="lightbox__frame"><img alt="" /></div><div class="lightbox__bar"><span></span><button type="button" class="btn btn--sm">Close <kbd>Esc</kbd></button></div>';
   document.body.append(dlg);
   const img = dlg.querySelector("img")!;
   const cap = dlg.querySelector("span")!;

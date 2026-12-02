@@ -2,9 +2,9 @@
 // (default seed, synthetic data, aged as at 1 September 2026). Nothing here is estimated.
 
 export const reconInputs = [
-  { value: "13,583", label: "gateway txns" },
-  { value: "12,861", label: "ledger postings" },
-  { value: "276", label: "settlements" },
+  { value: "13,583", label: "Gateway transactions" },
+  { value: "12,861", label: "Ledger postings" },
+  { value: "276", label: "Settlement batches" },
 ];
 
 export const windows = [

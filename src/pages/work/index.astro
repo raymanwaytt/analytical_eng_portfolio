@@ -8,10 +8,10 @@ const work = await getWork();
 ---
 <Base title="Work" description="Case studies by Abdulrahman Aruna: payment reconciliation, a credit risk warehouse, Nigeria's electricity statistics and multilingual text cleaning." ogImage="og/work.png">
   <header class="page-hero">
-    <span class="pill pill--tangerine enter-pop" style="--r1:-2deg">Work</span>
-    <h1 class="enter" style="--d:120ms">Things I've built, and what they <span class="hl-box">found.</span></h1>
-    <p class="lede enter" style="--d:240ms">
-      Where the data's made up, there's a black "synthetic" tag on it. Lending data is private for good
+    <p class="eyebrow enter">Work</p>
+    <h1 class="enter" style="--d:80ms">Things I've built, and what they <span class="accent">found</span>.</h1>
+    <p class="lede enter" style="--d:160ms">
+      Where the data's made up, there's a "synthetic" tag on it. Lending data is private for good
       reason, so the lending projects run on generated data built to look like the real thing, mistakes
       included. The rest use public data, downloaded and checksummed.
     </p>
@@ -29,15 +29,15 @@ const work = await getWork();
       <div class="sec-head" data-reveal>
         <div>
           <p class="eyebrow">Earlier and smaller</p>
-          <h2 id="smaller" style="font-size:clamp(1.8rem,4vw,2.6rem)">Before the big ones</h2>
+          <h2 id="smaller">Before the big ones</h2>
         </div>
       </div>
       <div class="minis">
         {smaller.map((s, i) => (
-          <a class="mini card" href={s.repo} data-roles={s.roles.join(" ")} data-reveal style={`--d:${i * 90}ms`}>
-            <h3>{s.title} {s.synthetic && <span class="synthetic">Synthetic data</span>}</h3>
+          <a class="mini surface" href={s.repo} data-roles={s.roles.join(" ")} data-spot data-reveal style={`--d:${i * 90}ms`}>
+            <h3>{s.title}</h3>{s.synthetic && <span class="badge">Synthetic data</span>}
             <p>{s.text}</p>
-            <div class="pcard__foot">{s.stack.split(", ").map((t) => <span class="tag">{t}</span>)}<span class="pcard__go" aria-hidden="true" style="background:var(--butter-wash)">↗</span></div>
+            <div class="pcard__foot"><span class="tags">{s.stack.split(", ").map((t) => <span class="tag">{t}</span>)}</span><span class="pcard__go">Code <span class="arrow" aria-hidden="true">↗</span></span></div>
           </a>
         ))}
       </div>

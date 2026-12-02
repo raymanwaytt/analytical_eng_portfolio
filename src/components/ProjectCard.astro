@@ -4,25 +4,27 @@ import type { Work } from "../lib/work";
 interface Props { work: Work; index: number }
 const { work, index } = Astro.props;
 const d = work.data;
-const s = d.stats[0];
 const fmt = (n: number, dec: number) => n.toLocaleString("en-GB", { minimumFractionDigits: dec, maximumFractionDigits: dec });
 ---
-<a class="pcard" href={url(`work/${work.id}/`)} data-accent={d.accent} data-roles={d.roles.join(" ")} data-tilt data-reveal style={`--d:${(index % 2) * 90}ms`}>
+<a class="pcard surface" href={url(`work/${work.id}/`)} data-roles={d.roles.join(" ")} data-spot data-reveal style={`--d:${(index % 2) * 80}ms`}>
   <div class="pcard__top">
     <span class="pcard__num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
     <span class="pcard__kind">{d.kind}</span>
-    <span class="pcard__metric">
-      <span data-count={s.value} data-decimals={s.decimals} data-prefix={s.prefix} data-suffix={s.suffix}>{s.prefix}{fmt(s.value, s.decimals)}{s.suffix}</span>
-    </span>
+    {d.data === "synthetic" && <span class="badge">Synthetic data</span>}
+    {d.data === "public" && <span class="badge badge--public">Public data</span>}
   </div>
-  <div class="pcard__body">
-    <h3>{d.title}</h3>
-    <p class="pcard__result">{d.result}</p>
-    <div class="pcard__foot">
-      {d.data === "synthetic" && <span class="synthetic">Synthetic data</span>}
-      {d.data === "public" && <span class="synthetic synthetic--public">Public data</span>}
-      {d.stack.slice(0, 3).map((t) => <span class="tag">{t}</span>)}
-      <span class="pcard__go" aria-hidden="true">→</span>
-    </div>
+  <h3>{d.title}</h3>
+  <p class="pcard__result">{d.result}</p>
+  <dl class="pcard__stats">
+    {d.stats.slice(0, 2).map((s) => (
+      <div>
+        <dt>{s.label}</dt>
+        <dd data-count={s.value} data-decimals={s.decimals} data-prefix={s.prefix} data-suffix={s.suffix}>{s.prefix}{fmt(s.value, s.decimals)}{s.suffix}</dd>
+      </div>
+    ))}
+  </dl>
+  <div class="pcard__foot">
+    <span class="tags">{d.stack.slice(0, 4).map((t) => <span class="tag">{t}</span>)}</span>
+    <span class="pcard__go">Read case study <span class="arrow" aria-hidden="true">→</span></span>
   </div>
 </a>

@@ -11,68 +11,78 @@ const meters = [
   { key: "late", label: "Late-posting recall" },
   { key: "orphan", label: "Orphan precision" },
 ] as const;
-const colour = (v: number) => (v >= 0.999 ? "var(--emerald)" : v >= 0.9 ? "var(--tangerine)" : "var(--vermilion)");
+const tone = (v: number) => (v >= 0.999 ? "good" : v >= 0.9 ? "warn" : "bad");
 ---
-<section class="toy card enter" style="--d:350ms" data-toy aria-labelledby="toy-title">
-  <span class="pill pill--vermilion toy__sticker enter-pop" style="--d:1100ms;--r1:4deg">Play with it</span>
-  <div class="toy__head">
-    <h2 id="toy-title">Reconciliation, live</h2>
-    <span class="synthetic">Synthetic run</span>
+<section class="toy surface enter" style="--d:260ms" data-toy data-spot aria-labelledby="toy-title">
+  <div class="toy__bar">
+    <span class="toy__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="toy__path">recon / jun–aug 2026</span>
+    <span class="badge">Synthetic run</span>
   </div>
-  <p class="toy__sub">Real output from my reconciliation engine on three months of generated repayments, June to August 2026.</p>
-
-  <div class="toy__inputs">
-    {reconInputs.map((i) => <div><b>{i.value}</b><span>{i.label}</span></div>)}
-  </div>
-
-  <div class="tabs" role="tablist" aria-label="View">
-    <button type="button" role="tab" id="tab-win" aria-selected="true" aria-controls="panel-win" data-tab="win">Matching window</button>
-    <button type="button" role="tab" id="tab-exc" aria-selected="false" aria-controls="panel-exc" data-tab="exc">Exceptions</button>
-  </div>
-
-  <div role="tabpanel" id="panel-win" aria-labelledby="tab-win" data-panel="win">
-    <div class="toy__row">
-      <div class="big-num"><span data-win-match>{def.match.toFixed(2)}%</span><small>of successful payments matched</small></div>
-      <div class="seg" role="group" aria-label="Fallback matching window">
-        {windows.map((w) => <button type="button" data-win={w.key} aria-pressed={w.key === def.key ? "true" : "false"}>{w.label}</button>)}
+  <div class="toy__body">
+    <div class="toy__head">
+      <div>
+        <h2 id="toy-title"><span class="live-dot" aria-hidden="true"></span>Reconciliation, live</h2>
+        <p class="toy__sub">Real output from my reconciliation engine on three months of generated repayments.</p>
+      </div>
+      <div class="segmented segmented--sm" role="tablist" aria-label="View" data-glide>
+        <span class="glide" aria-hidden="true"></span>
+        <button type="button" role="tab" id="tab-win" aria-selected="true" aria-controls="panel-win" data-tab="win">Matching</button>
+        <button type="button" role="tab" id="tab-exc" aria-selected="false" aria-controls="panel-exc" data-tab="exc">Exceptions</button>
       </div>
     </div>
-    <dl class="meters">
-      {meters.map((m) => (
-        <div class="meter" data-meter={m.key}>
-          <dt>{m.label}</dt>
-          <dd class="track"><div class="fill" style={`--v:${def[m.key]};--c:${colour(def[m.key])}`}></div></dd>
-          <dd class="val" data-val>{def[m.key].toFixed(3)}</dd>
-        </div>
-      ))}
+
+    <dl class="toy__inputs">
+      {reconInputs.map((i) => <div><dt>{i.label}</dt><dd>{i.value}</dd></div>)}
     </dl>
-    <p class="status"><span class="pill pill--emerald" data-win-pill>{def.label}</span><span data-win-note>{def.note}</span></p>
-  </div>
 
-  <div role="tabpanel" id="panel-exc" aria-labelledby="tab-exc" data-panel="exc" hidden>
-    <p class="legend"><span style="--sw:var(--cobalt-wash)">Raised Jun–Aug</span><span style="--sw:var(--vermilion)">Still open on 1 Sep</span></p>
-    <ul class="exc-list">
-      {exceptions.map((e, i) => (
-        <li>
-          <button type="button" aria-pressed="false" data-exc={i}>
-            <span>{e.name}</span>
-            <span class="exc-bar" style={`--raised:${e.raised / maxRaised};--open:${e.open / maxRaised}`}><i></i><u></u></span>
-            <span class="n">{e.raised}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-    <div class="exc-detail">
-      <div><b data-exc-open>{totals.open}</b><span data-exc-open-l>open of {totals.raised} raised</span></div>
-      <div><b data-exc-risk>{naira(totals.atRisk)}</b><span>at risk</span></div>
-      <div><b data-exc-old>{totals.old}</b><span>older than 7 days</span></div>
+    <div role="tabpanel" id="panel-win" aria-labelledby="tab-win" data-panel="win">
+      <div class="toy__row">
+        <div class="big-num"><span data-win-match>{def.match.toFixed(2)}%</span><small>of successful payments matched</small></div>
+        <div class="seg-wrap">
+          <span class="micro">Matching window</span>
+          <div class="segmented segmented--sm" role="group" aria-label="Fallback matching window" data-glide>
+            <span class="glide" aria-hidden="true"></span>
+            {windows.map((w) => <button type="button" data-win={w.key} aria-pressed={w.key === def.key ? "true" : "false"}>{w.label}</button>)}
+          </div>
+        </div>
+      </div>
+      <dl class="meters">
+        {meters.map((m) => (
+          <div class="meter" data-meter={m.key} data-tone={tone(def[m.key])}>
+            <dt>{m.label}</dt>
+            <dd class="track"><div class="fill" style={`--v:${def[m.key]}`}></div></dd>
+            <dd class="val" data-val>{def[m.key].toFixed(3)}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="status" data-tone={tone(Math.min(def.precision, def.recall))}><span class="status__k" data-win-pill>{def.label}</span><span data-win-note>{def.note}</span></p>
     </div>
-    <p class="exc-action" data-exc-action>Click a type to see who owns it and what they do next.</p>
-  </div>
 
+    <div role="tabpanel" id="panel-exc" aria-labelledby="tab-exc" data-panel="exc" hidden>
+      <p class="legend"><span class="sw sw--raised">Raised Jun–Aug</span><span class="sw sw--open">Still open on 1 Sep</span></p>
+      <ul class="exc-list">
+        {exceptions.map((e, i) => (
+          <li>
+            <button type="button" aria-pressed="false" data-exc={i}>
+              <span class="exc-name">{e.name}</span>
+              <span class="exc-bar" style={`--raised:${e.raised / maxRaised};--open:${e.open / maxRaised}`}><i></i><u></u></span>
+              <span class="n">{e.raised}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="exc-detail">
+        <div><b data-exc-open>{totals.open}</b><span data-exc-open-l>open of {totals.raised} raised</span></div>
+        <div><b data-exc-risk>{naira(totals.atRisk)}</b><span>at risk</span></div>
+        <div><b data-exc-old>{totals.old}</b><span>older than 7 days</span></div>
+      </div>
+      <p class="exc-action" data-exc-action>Select a type to see who owns it and what they do next.</p>
+    </div>
+  </div>
   <div class="toy__foot">
-    <span>Precision and recall scored against the planted defects.</span>
-    <a href={url("work/payment-reconciliation-engine/")}>Read the case study →</a>
+    <span>Scored against the planted defects.</span>
+    <a class="link-arrow" href={url("work/payment-reconciliation-engine/")}>Read the case study <span class="arrow" aria-hidden="true">→</span></a>
   </div>
   <script type="application/json" data-toy-data set:html={JSON.stringify({ windows, exceptions, totals })}></script>
 </section>
