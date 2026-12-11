@@ -1,86 +1,92 @@
 ---
 import Base from "../layouts/Base.astro";
-import ProjectCard from "../components/ProjectCard.astro";
+import ProjectRows from "../components/ProjectRows.astro";
 import RoleLens from "../components/RoleLens.astro";
-import ReconToy from "../components/ReconToy.astro";
-import { person, url, skillChips } from "../lib/site";
-import { getWork } from "../lib/work";
+import StackStrip from "../components/StackStrip.astro";
+import Marquee from "../components/Marquee.astro";
+import Portrait from "../components/Portrait.astro";
+import { url } from "../lib/site";
+import { getWork, smaller } from "../lib/work";
 
 const work = (await getWork()).filter((w) => w.data.featured);
-const counters = [
-  { to: 820, label: "Planted payment defects caught, out of 820" },
-  { to: 96.69, dec: 2, suf: "%", label: "Of successful repayments matched" },
-  { to: 80000, label: "Wikipedia articles cleaned, five languages" },
-  { to: 130, suf: "%", label: "Implied solar capacity factor in Ember's 2025 data" },
+const total = work.length + smaller.length;
+const facts = [
+  { to: 820, suf: "/820", label: "planted payment defects caught by the reconciliation engine" },
+  { to: 96.69, dec: 2, suf: "%", label: "of successful payments matched at the right amount" },
+  { to: 3562727, pre: "₦", label: "at risk in the 155 exceptions still open on 1 September" },
+  { to: 66830, label: "Wikipedia articles kept out of 80,000, every removal logged" },
 ];
 const fmt = (n: number, d = 0) => n.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const steps = [
+  { n: "01", title: "Get it in, on time", text: "Exports, APIs and dumps pulled on a schedule, with checksums and a clear failure when something's missing. Python and Airflow when it needs to run every day.", tools: "Python · Airflow · Docker" },
+  { n: "02", title: "Shape it and test it", text: "Layered models in dbt, with tests on keys, values and tie-outs, so the tables agree with the source before anybody builds on them.", tools: "SQL · dbt · DuckDB · BigQuery" },
+  { n: "03", title: "Hand over something usable", text: "A worklist ops can actually open, a mart a risk team can query, a chart that says one thing. And a note on where it breaks.", tools: "Tableau · Looker Studio · matplotlib" },
+];
 ---
-<Base>
-  <section class="hero">
-    <div class="hero__copy">
-      <p class="status-line enter" style="--d:40ms"><span class="live-dot" aria-hidden="true"></span>Open to roles <span class="sep">/</span> Lagos, Nigeria <span class="opt"><span class="sep">/</span> Open to relocation</span></p>
-      <h1 class="enter" style="--d:110ms">Data analyst for <span class="accent">lending and payments</span>.</h1>
-      <p class="hero__intro enter" style="--d:190ms">
-        I'm Abdulrahman Aruna, Ray to most people. I work on the data underneath digital lending:
-        repayments, reconciliations, loan books, and the messy exports sitting between a payment gateway
-        and a ledger. Mostly SQL and Python, making sure the numbers a team is about to argue over are the
-        right numbers. Tested. Written down. Honest about where it breaks.
-      </p>
-      <div class="hero__ctas enter" style="--d:260ms">
-        <a class="btn btn--primary" href={url("work/")}>See the work <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn" href={url("cv/")}>Read the CV</a>
-      </div>
+<Base head="hero" label="Home">
+  <section class="hero" data-hero>
+    <Portrait class="hero__portrait" />
+    <div class="located">
+      <span class="located__text"><span>Based in</span><span>Lagos, Nigeria</span><span class="located__time" data-lagos-time>WAT</span></span>
+      <span class="globe" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19M4 7h16M4 17h16"/></svg></span>
     </div>
-    <ReconToy />
+    <div class="hero__role">
+      <span class="hero__arrow" aria-hidden="true">↘</span>
+      <p><span class="hero__status"><i aria-hidden="true"></i>Open to roles</span>Data analyst<br />Lending &amp; payments</p>
+    </div>
+    <h1 class="sr">Abdulrahman Aruna, data analyst for lending and payments</h1>
+    <Marquee text="Abdulrahman Aruna" class="hero__marquee" />
   </section>
 
-  <section class="metrics enter" style="--d:340ms" aria-label="Numbers from the projects">
-    {counters.map((c) => (
-      <div class="metric">
-        <b data-count={c.to} data-decimals={c.dec ?? 0} data-suffix={c.suf ?? ""}>{fmt(c.to, c.dec ?? 0)}{c.suf ?? ""}</b>
-        <span>{c.label}</span>
-      </div>
-    ))}
+  <section class="wrap intro" aria-label="Introduction">
+    <p class="intro__big" data-words>I work on the data underneath digital lending: repayments, reconciliations, loan books, and the messy exports sitting between a payment gateway and a ledger.</p>
+    <div class="intro__side" data-reveal>
+      <p>Mostly SQL and Python, making sure the numbers a team is about to argue over are the right numbers. Tested. Written down. Honest about where it breaks.</p>
+      <a class="round" href={url("about/")} data-magnetic><span>About me</span></a>
+    </div>
   </section>
 
-  <section class="sec" id="work" aria-labelledby="work-title">
-    <div class="sec-head" data-reveal>
-      <div>
-        <p class="eyebrow">Selected work</p>
-        <h2 id="work-title">Four projects, receipts attached.</h2>
-      </div>
-      <p>Pick the role you're hiring for and the relevant work comes forward. Lending data is private for good reason, so the lending projects run on generated data, and they say so.</p>
+  <section class="wrap sec" id="work" aria-labelledby="work-title">
+    <div class="sec__head" data-reveal>
+      <h2 id="work-title" class="label">Recent work</h2>
+      <RoleLens scope="[data-rows='home']" />
     </div>
-    <div data-reveal><RoleLens scope="#lens-home" /></div>
-    <div id="lens-home">
-      <div class="cards">
-        {work.map((w, i) => <ProjectCard work={w} index={i} />)}
-      </div>
-      <div class="toolbox surface" data-reveal>
-        <div>
-          <p class="eyebrow">Toolbox</p>
-          <h3>What I reach for</h3>
+    <ProjectRows work={work} id="home" />
+    <div class="more" data-reveal><a class="pill pill--big" href={url("work/")} data-magnetic><span>All work</span><sup>{total}</sup></a></div>
+  </section>
+
+  <section class="facts-band" aria-label="Numbers from the work">
+    <div class="wrap facts">
+      {facts.map((f) => (
+        <div class="fact" data-reveal>
+          <b data-count={f.to} data-decimals={f.dec ?? 0} data-prefix={f.pre ?? ""} data-suffix={f.suf ?? ""}>{f.pre ?? ""}{fmt(f.to, f.dec ?? 0)}{f.suf ?? ""}</b>
+          <span>{f.label}</span>
         </div>
-        <div class="chips">
-          {skillChips.map((s) => <span class="chip" data-roles={s.roles.join(" ")}>{s.label}</span>)}
-        </div>
-      </div>
+      ))}
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="contact">
-    <div class="contact surface" data-reveal data-spot>
-      <div>
-        <p class="eyebrow">Contact</p>
-        <h2 id="contact">Hiring for lending, payments or risk data?</h2>
-        <p>I'm open to analyst and analytics engineering roles in fintech, in Lagos or abroad. Email's the quickest way to reach me, and I'll reply.</p>
-      </div>
-      <div class="contact__actions">
-        <button type="button" class="btn btn--primary copy-email" data-copy={person.email}><span data-copy-label>Copy email address</span></button>
-        <a class="btn" href={person.linkedin}>LinkedIn <span class="arrow" aria-hidden="true">↗</span></a>
-        <a class="btn" href={person.github}>GitHub <span class="arrow" aria-hidden="true">↗</span></a>
-        <p class="contact__mail mono">{person.email}</p>
-      </div>
+  <section class="sec" aria-labelledby="stack-title">
+    <div class="wrap sec__head" data-reveal>
+      <h2 id="stack-title" class="label">The stack</h2>
+      <p class="sec__note">What the projects on this site are built with. Hover a tile and it gets its colour back.</p>
     </div>
+    <StackStrip />
+  </section>
+
+  <section class="wrap sec" aria-labelledby="how-title">
+    <div class="sec__head" data-reveal>
+      <h2 id="how-title" class="label">How I work</h2>
+    </div>
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li class="step" data-reveal style={`--d:${i * 90}ms`}>
+          <span class="step__n">{s.n}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+          <span class="step__tools">{s.tools}</span>
+        </li>
+      ))}
+    </ol>
   </section>
 </Base>

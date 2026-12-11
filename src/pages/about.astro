@@ -1,12 +1,15 @@
 ---
-import fs from "node:fs";
-import path from "node:path";
 import Base from "../layouts/Base.astro";
+import Portrait from "../components/Portrait.astro";
+import StackStrip from "../components/StackStrip.astro";
 import { person, url } from "../lib/site";
 
-// Drop a photo at public/ray.jpg and it appears here on the next build.
-const hasPhoto = fs.existsSync(path.join(process.cwd(), "public", "ray.jpg"));
-
+const roles = [
+  { name: "RiskGratis Technologies", what: "Data Analyst", text: "SQL and PostgreSQL across ERP, CRM, inventory and operational data: pipelines and transformations, PySpark and dbt Core, automated data quality checks, large datasets and the reporting built on them. And owning and coordinating the data work, not just doing my piece of it." },
+  { name: "MIM Finance", what: "Digital lending", text: "Payment reconciliation, loan application and repayment analytics, duplicate and missing payment records, reporting tables and dashboards, collections reporting, A/B testing and business performance analysis." },
+  { name: "Peercheck Africa", what: "Data cleaning & quality", text: "Cleaned and deduplicated a directory of more than 36,000 companies, and worked on detecting duplicate and spam reviews." },
+  { name: "ZAQERIS Ai", what: "Volunteer data work", text: "Cleaning and de-duplicating multilingual Wikipedia text in five languages.", link: { href: url("work/zaqeris-text-pipeline/"), label: "Read the write-up" } },
+];
 const skills = [
   { group: "Querying and modelling", items: "SQL and PostgreSQL day to day: joins, window functions, CTEs, deduplication, cohort and retention queries, reconciliation logic. Dimensional models, slowly changing dimensions, layered warehouses." },
   { group: "Pipelines and transformation", items: "Python with pandas, PySpark for the bigger jobs, dbt Core for models, tests and snapshots. DuckDB when it should run on a laptop, BigQuery and Airflow when it shouldn't." },
@@ -16,22 +19,14 @@ const skills = [
   { group: "Working", items: "Git and GitHub Actions, writing things down so the next person doesn't have to ask." },
 ];
 ---
-<Base title="About" description="About Abdulrahman Aruna, a data analyst in Lagos working on lending and payments data, reconciliation and data quality." ogImage="og/about.png">
-  <header class="page-hero">
-    <p class="eyebrow enter">About</p>
-    <h1 class="enter" style="--d:80ms">I'm Ray. I check the numbers <span class="accent">before</span> they get used.</h1>
+<Base title="About" label="About" description="About Abdulrahman Aruna, a data analyst in Lagos working on lending and payments data, reconciliation and data quality." ogImage="og/about.png">
+  <header class="wrap page-hero">
+    <h1 data-words>I'm Ray. I check the numbers before they get used.</h1>
   </header>
 
-  <div class="about">
-    <div class="frame-col enter" style="--d:180ms">
-      <figure class="photo-frame">
-        {hasPhoto ? (
-          <img src={url("ray.jpg")} alt="Abdulrahman Aruna" width="600" height="750" />
-        ) : (
-          <div class="plate" role="img" aria-label="Monogram: AA"><span>AA</span></div>
-        )}
-        <figcaption><b>Abdulrahman Aruna</b><span>Data analyst · Lagos, NG</span></figcaption>
-      </figure>
+  <section class="wrap about">
+    <div class="about__side" data-reveal>
+      <Portrait class="about__portrait" />
       <dl class="glance">
         <div><dt>Role</dt><dd>Data analyst</dd></div>
         <div><dt>Based in</dt><dd>Lagos, Nigeria</dd></div>
@@ -39,9 +34,8 @@ const skills = [
         <div><dt>Degree</dt><dd>BSc Physics</dd></div>
       </dl>
     </div>
-
-    <div class="about-body">
-      <p class="lead" data-reveal>
+    <div class="about__body">
+      <p class="about__lead" data-reveal>
         I'm a data analyst in Lagos. My degree is in physics, and the habit it leaves you with,
         not trusting a number until you know how it was measured, turns out to be most of the job.
       </p>
@@ -58,50 +52,39 @@ const skills = [
       </p>
       <p data-reveal>
         Where I'm heading is further down the stack: analytics engineering, data engineering, credit risk
-        and fraud, the infrastructure financial data runs on. The <a href={url("work/")}>projects on this site</a> are
+        and fraud, the infrastructure financial data runs on. The <a class="ul" href={url("work/")}>projects on this site</a> are
         me doing that in public, with the receipts attached.
       </p>
-
-      <h2 data-reveal>Where I've worked</h2>
-      <div class="roles-grid">
-        <div class="role surface" data-spot data-reveal>
-          <h3>RiskGratis Technologies</h3>
-          <p class="where">Data Analyst</p>
-          <p>SQL and PostgreSQL across ERP, CRM, inventory and operational data: pipelines and transformations, PySpark and dbt Core, automated data quality checks, large datasets and the reporting built on them. And owning and coordinating the data work, not just doing my piece of it.</p>
-        </div>
-        <div class="role surface" data-spot data-reveal style="--d:90ms">
-          <h3>MIM Finance</h3>
-          <p class="where">Digital lending</p>
-          <p>Payment reconciliation, loan application and repayment analytics, duplicate and missing payment records, reporting tables and dashboards, collections reporting, A/B testing and business performance analysis.</p>
-        </div>
-        <div class="role surface" data-spot data-reveal>
-          <h3>Peercheck Africa</h3>
-          <p class="where">Data cleaning and quality</p>
-          <p>Cleaned and deduplicated a directory of more than 36,000 companies, and worked on detecting duplicate and spam reviews.</p>
-        </div>
-        <div class="role surface" data-spot data-reveal style="--d:90ms">
-          <h3>ZAQERIS Ai</h3>
-          <p class="where">Volunteer data work</p>
-          <p>Cleaning and de-duplicating multilingual Wikipedia text in five languages. <a href={url("work/zaqeris-text-pipeline/")}>The write-up is here.</a></p>
-        </div>
-      </div>
-
-      <h2 data-reveal>What I work with</h2>
-      <dl class="skill-groups">
-        {skills.map((s, i) => (
-          <div data-reveal style={`--d:${(i % 2) * 80}ms`}>
-            <dt>{s.group}</dt>
-            <dd>{s.items}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <h2 data-reveal>Say hello</h2>
-      <p data-reveal>
-        Email's quickest: <a href={`mailto:${person.email}`}>{person.email}</a>. The code for everything
-        here is on <a href={person.github}>GitHub</a>, I'm on <a href={person.linkedin}>LinkedIn</a>, and
-        there's a <a href={url("cv/")}>printable CV</a> if you'd rather skim.
-      </p>
     </div>
-  </div>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="worked">
+    <div class="sec__head" data-reveal><h2 id="worked" class="label">Where I've worked</h2></div>
+    <ul class="jobs">
+      {roles.map((r) => (
+        <li data-reveal>
+          <h3>{r.name}</h3>
+          <span class="jobs__what">{r.what}</span>
+          <p>{r.text}{r.link && <> <a class="ul" href={r.link.href}>{r.link.label}</a></>}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sec" aria-labelledby="stack-title">
+    <div class="wrap sec__head" data-reveal><h2 id="stack-title" class="label">The stack</h2></div>
+    <StackStrip />
+  </section>
+
+  <section class="wrap sec" aria-labelledby="skills">
+    <div class="sec__head" data-reveal><h2 id="skills" class="label">What I work with</h2></div>
+    <dl class="skills">
+      {skills.map((s, i) => (
+        <div data-reveal style={`--d:${(i % 3) * 80}ms`}>
+          <dt>{s.group}</dt>
+          <dd>{s.items}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
 </Base>

@@ -2,17 +2,22 @@
 import Base from "../layouts/Base.astro";
 import { person, url } from "../lib/site";
 import { getWork } from "../lib/work";
+import Mark from "../components/Mark.astro";
 
 const work = await getWork();
 ---
-<Base title="CV" description="CV of Abdulrahman Aruna, data analyst in Lagos: SQL, PostgreSQL, Python, PySpark and dbt, with experience in digital lending, payment reconciliation and data quality." ogImage="og/cv.png">
-  <div class="cv-tools enter">
-    <button type="button" class="btn btn--primary" onclick="window.print()">Print or save as PDF</button>
-    <a class="btn" href={`mailto:${person.email}`}>Email me</a>
+<Base title="CV" label="CV" description="CV of Abdulrahman Aruna, data analyst in Lagos: SQL, PostgreSQL, Python, PySpark and dbt, with experience in digital lending, payment reconciliation and data quality." ogImage="og/cv.png">
+  <div class="wrap cv-top">
+    <h1 class="cv-title" data-words>Curriculum vitae</h1>
+    <div class="cv-tools" data-reveal>
+      <button type="button" class="pill pill--ink" onclick="window.print()" data-magnetic><span>Print or save as PDF</span></button>
+      <a class="pill" href={`mailto:${person.email}`} data-magnetic><span>Email me</span></a>
+    </div>
   </div>
-  <div class="cv-sheet enter" style="--d:120ms">
+  <div class="wrap"><div class="cv-sheet" data-reveal>
     <header>
-      <h1>{person.name}</h1>
+      <Mark size={36} />
+      <h2 class="cv-name">{person.name}</h2>
       <p class="sub">Data analyst · {person.location} · open to relocation</p>
       <ul class="cv-contact">
         <li><a href={`mailto:${person.email}`}>{person.email}</a></li>
@@ -23,7 +28,7 @@ const work = await getWork();
 
     <section>
       <h2>Profile</h2>
-      <p style="max-width:44rem;margin:0">
+      <p class="cv-profile">
         Data analyst working in SQL, PostgreSQL, Python, PySpark and dbt, with hands-on experience in
         digital lending: payment reconciliation, loan and repayment analytics, collections reporting
         and data quality. Building towards analytics engineering, credit risk and fraud.
@@ -88,7 +93,7 @@ const work = await getWork();
 
     <section>
       <h2>Education</h2>
-      <p style="margin:0">BSc Physics</p>
+      <p class="cv-profile">BSc Physics</p>
     </section>
-  </div>
+  </div></div>
 </Base>
