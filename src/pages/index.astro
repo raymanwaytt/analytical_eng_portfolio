@@ -13,7 +13,7 @@ const total = work.length + smaller.length;
 const facts = [
   { to: 820, suf: "/820", label: "planted payment defects caught by the reconciliation engine" },
   { to: 96.69, dec: 2, suf: "%", label: "of successful payments matched at the right amount" },
-  { to: 3562727, pre: "₦", label: "at risk in the 155 exceptions still open on 1 September" },
+  { to: 130, suf: "%", label: "implied solar capacity factor in Ember's 2025 figures for Nigeria, which can't be right" },
   { to: 66830, label: "Wikipedia articles kept out of 80,000, every removal logged" },
 ];
 const fmt = (n: number, d = 0) => n.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -32,16 +32,16 @@ const steps = [
     </div>
     <div class="hero__role">
       <span class="hero__arrow" aria-hidden="true">↘</span>
-      <p><span class="hero__status"><i aria-hidden="true"></i>Open to roles</span>Data analyst<br />Lending &amp; payments</p>
+      <p><span class="hero__status"><i aria-hidden="true"></i>Open to roles</span>Analytics engineer<br />Pipelines, models &amp; data quality</p>
     </div>
-    <h1 class="sr">Abdulrahman Aruna, data analyst for lending and payments</h1>
+    <h1 class="sr">Abdulrahman Aruna, analytics engineer</h1>
     <Marquee text="Abdulrahman Aruna" class="hero__marquee" />
   </section>
 
   <section class="wrap intro" aria-label="Introduction">
-    <p class="intro__big" data-words>I work on the data underneath digital lending: repayments, reconciliations, loan books, and the messy exports sitting between a payment gateway and a ledger.</p>
+    <p class="intro__big" data-words>I build the layer between raw data and the decisions made on it: pipelines that run on time, modelled and tested tables, warehouses, and the reporting on top.</p>
     <div class="intro__side" data-reveal>
-      <p>Mostly SQL and Python, making sure the numbers a team is about to argue over are the right numbers. Tested. Written down. Honest about where it breaks.</p>
+      <p>SQL, Python and dbt most days, with Airflow, BigQuery or DuckDB depending on where it has to run. A lot of it's been in digital lending and payments, where a wrong number costs somebody money. Tested. Written down. Honest about where it breaks.</p>
       <a class="round" href={url("about/")} data-magnetic><span>About me</span></a>
     </div>
   </section>

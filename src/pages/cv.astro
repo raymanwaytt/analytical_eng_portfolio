@@ -6,7 +6,7 @@ import Mark from "../components/Mark.astro";
 
 const work = await getWork();
 ---
-<Base title="CV" label="CV" description="CV of Abdulrahman Aruna, data analyst in Lagos: SQL, PostgreSQL, Python, PySpark and dbt, with experience in digital lending, payment reconciliation and data quality." ogImage="og/cv.png">
+<Base title="CV" label="CV" description="CV of Abdulrahman Aruna, analytics engineer in Lagos: pipelines, dbt models and data quality checks in SQL, PostgreSQL, Python and PySpark, with experience in digital lending and payments data." ogImage="og/cv.png">
   <div class="wrap cv-top">
     <h1 class="cv-title" data-words>Curriculum vitae</h1>
     <div class="cv-tools" data-reveal>
@@ -18,7 +18,7 @@ const work = await getWork();
     <header>
       <Mark size={36} />
       <h2 class="cv-name">{person.name}</h2>
-      <p class="sub">Data analyst · {person.location} · open to relocation</p>
+      <p class="sub">Analytics engineer · {person.location} · open to relocation</p>
       <ul class="cv-contact">
         <li><a href={`mailto:${person.email}`}>{person.email}</a></li>
         <li><a href={person.linkedin}>linkedin.com/in/abdulrahman-aruna-4b564b327</a></li>
@@ -29,9 +29,9 @@ const work = await getWork();
     <section>
       <h2>Profile</h2>
       <p class="cv-profile">
-        Data analyst working in SQL, PostgreSQL, Python, PySpark and dbt, with hands-on experience in
-        digital lending: payment reconciliation, loan and repayment analytics, collections reporting
-        and data quality. Building towards analytics engineering, credit risk and fraud.
+        Analytics engineer working in SQL, PostgreSQL, Python, PySpark and dbt: pipelines and transformations,
+        layered and tested models, automated data quality checks and the reporting tables built on them.
+        Much of it in digital lending: payment reconciliation, loan and repayment analytics and collections reporting.
       </p>
     </section>
 
