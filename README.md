@@ -2,7 +2,7 @@
 
 The source for [raymanwaytt.github.io/analytical_eng_portfolio](https://raymanwaytt.github.io/analytical_eng_portfolio/).
 
-It's a static [Astro](https://astro.build) site. Every page is plain HTML at build time, so search engines and link previews see the actual words. One small script adds the interactive parts: the reconciliation toy on the home page, the role filter, counters, scroll reveals, clickable pipeline diagrams and a chart lightbox. Switch JavaScript off and everything still reads fine, and it all calms down if your system asks for reduced motion. Fonts (Geist and JetBrains Mono) are self-hosted through Fontsource, so nothing loads from a third party.
+It's a static [Astro](https://astro.build) site. Every page is plain HTML at build time, so search engines and link previews see the actual words. One small script adds the moving parts: the name marquee, magnetic buttons, a project preview that follows the cursor, the role filter, the list and grid views on /work, counters, scroll reveals, page transitions, clickable pipeline diagrams, a chart lightbox and the Lagos clock in the footer. Switch JavaScript off and everything still reads fine, and it all calms down if your system asks for reduced motion. The font (Inter Tight) is self-hosted through Fontsource, so nothing loads from a third party. The tool icons in the stack strip come from the earlier version of this portfolio; drop a photo at `public/ray.jpg` and it replaces the monogram plates on the home and about pages.
 
 ## Run it
 
