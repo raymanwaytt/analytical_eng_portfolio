@@ -1,15 +1,24 @@
 ---
-// Ray's photo if public/ray.jpg exists; otherwise a deliberate monogram plate in the same spot.
+// Ray's photo if public/ray.jpg exists (the cut-out version sits on the plate when it's there too);
+// otherwise a deliberate monogram plate in the same spot.
 import fs from "node:fs";
 import path from "node:path";
 import { url } from "../lib/site";
 interface Props { class?: string }
 const { class: cls = "" } = Astro.props;
-const hasPhoto = fs.existsSync(path.join(process.cwd(), "public", "ray.jpg"));
+const pub = (f: string) => fs.existsSync(path.join(process.cwd(), "public", f));
+const hasPhoto = pub("ray.jpg");
+const hasCutout = pub("ray-cutout.webp");
 ---
 <figure class={`portrait ${cls}`}>
   {hasPhoto ? (
-    <img src={url("ray.jpg")} alt="Abdulrahman Aruna" />
+    <div class:list={["portrait__plate portrait__plate--photo", { "is-cutout": hasCutout }]}>
+      <span class="portrait__grid" aria-hidden="true"></span>
+      <picture>
+        {hasCutout && <source srcset={url("ray-cutout.webp")} type="image/webp" />}
+        <img src={url("ray.jpg")} alt="Abdulrahman Aruna, smiling, in thick black glasses and a navy shirt" width="1000" height="1003" decoding="async" fetchpriority="high" />
+      </picture>
+    </div>
   ) : (
     <div class="portrait__plate" role="img" aria-label="AR monogram, standing in for a photo">
       <svg viewBox="0 0 40 40" class="portrait__mark" aria-hidden="true">
