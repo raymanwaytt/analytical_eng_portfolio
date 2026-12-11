@@ -4,11 +4,9 @@ interface Props { scope: string; noun?: string }
 const { scope, noun = "projects" } = Astro.props;
 ---
 <div class="lens" data-lens={scope} data-noun={noun}>
-  <span class="lens__label">Hiring for</span>
-  <div class="segmented" role="group" aria-label="Filter by role" data-glide>
-    <span class="glide" aria-hidden="true"></span>
+  <div class="lens__group" role="group" aria-label="Filter by the role you're hiring for">
     {roleLens.map((r, i) => (
-      <button type="button" data-role={r.key} aria-pressed={i === 0 ? "true" : "false"}>{r.label}</button>
+      <button type="button" class="pill" data-role={r.key} aria-pressed={i === 0 ? "true" : "false"}><span>{r.label}</span></button>
     ))}
   </div>
   <span class="lens__count" aria-live="polite" data-lens-count></span>

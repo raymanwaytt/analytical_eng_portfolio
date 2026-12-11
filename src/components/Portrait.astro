@@ -1,0 +1,26 @@
+---
+// Ray's photo if public/ray.jpg exists; otherwise a deliberate monogram plate in the same spot.
+import fs from "node:fs";
+import path from "node:path";
+import { url } from "../lib/site";
+interface Props { class?: string }
+const { class: cls = "" } = Astro.props;
+const hasPhoto = fs.existsSync(path.join(process.cwd(), "public", "ray.jpg"));
+---
+<figure class={`portrait ${cls}`}>
+  {hasPhoto ? (
+    <img src={url("ray.jpg")} alt="Abdulrahman Aruna" />
+  ) : (
+    <div class="portrait__plate" role="img" aria-label="AR monogram, standing in for a photo">
+      <svg viewBox="0 0 40 40" class="portrait__mark" aria-hidden="true">
+        <g fill="none" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round">
+          <path pathLength="1" d="M9.5 27.5 14.75 12.5 20 27.5" />
+          <path pathLength="1" d="M11.9 22.6h5.7" />
+          <path pathLength="1" d="M23.5 27.5V13.4h4.2a3.9 3.9 0 0 1 0 7.8h-4.2l6.6 6.3" />
+        </g>
+      </svg>
+      <span class="portrait__grid" aria-hidden="true"></span>
+      <figcaption><span>Abdulrahman Aruna</span><span>6.52° N, 3.38° E</span></figcaption>
+    </div>
+  )}
+</figure>

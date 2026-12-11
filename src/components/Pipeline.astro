@@ -2,7 +2,7 @@
 interface Props { stages: { name: string; detail: string }[]; id: string }
 const { stages, id } = Astro.props;
 ---
-<section class="flow surface" data-flow data-reveal aria-labelledby={`${id}-flow`}>
+<section class="flow" data-flow data-reveal aria-labelledby={`${id}-flow`}>
   <div class="flow__head">
     <h2 id={`${id}-flow`}>How it flows</h2>
     <p>Select a stage to see what happens there.</p>

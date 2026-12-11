@@ -2,21 +2,87 @@
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 (window as unknown as { __siteReady: boolean }).__siteReady = true;
+const root = document.documentElement;
+if (finePointer) root.classList.add("fine");
 
-const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => Array.from(root.querySelectorAll<T>(sel));
+const $$ = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = document) => Array.from(scope.querySelectorAll<T>(sel));
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
-/* ---- sticky header border ---- */
-const head = document.querySelector<HTMLElement>("[data-head]");
+/* ---- page curtain: covers the page on the way out, lifts on the way in ---- */
+const CURTAIN = "ray-curtain";
+function makeCurtain(label: string) {
+  const c = document.createElement("div");
+  c.className = "curtain";
+  c.setAttribute("aria-hidden", "true");
+  const t = document.createElement("span");
+  t.textContent = label;
+  c.append(t);
+  document.body.append(c);
+  return c;
+}
+if (!reduce) {
+  try {
+    const label = sessionStorage.getItem(CURTAIN);
+    if (label) {
+      sessionStorage.removeItem(CURTAIN);
+      const c = makeCurtain(label);
+      c.classList.add("is-cover");
+      requestAnimationFrame(() => requestAnimationFrame(() => { c.classList.add("is-leave"); }));
+      setTimeout(() => c.remove(), 1100);
+    }
+  } catch { /* storage blocked: no curtain */ }
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest?.("a");
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target && a.target !== "_self") return;
+    const href = a.getAttribute("href") || "";
+    if (!href || href.startsWith("#") || href.startsWith("mailto:") || a.hasAttribute("download")) return;
+    const to = new URL(a.href, location.href);
+    if (to.origin !== location.origin || (to.pathname === location.pathname && to.hash)) return;
+    e.preventDefault();
+    const words: Record<string, string> = { "": "Home", work: "Work", about: "About", cv: "CV" };
+    const rest = to.pathname.replace(import.meta.env.BASE_URL, "").replace(/\/$/, "");
+    const label = rest.startsWith("work/") ? (a.querySelector("h3, b")?.textContent?.trim() || "Case study") : (words[rest] ?? "Loading");
+    try { sessionStorage.setItem(CURTAIN, label); } catch { /* ignore */ }
+    const c = makeCurtain(label);
+    requestAnimationFrame(() => c.classList.add("is-enter"));
+    setTimeout(() => { location.href = a.href; }, 620);
+  });
+  window.addEventListener("pageshow", (e) => { if (e.persisted) $$(".curtain").forEach((c) => c.remove()); });
+}
+
+/* ---- split headlines into words that rise in ---- */
+$$("[data-words]").forEach((el) => {
+  const text = el.textContent || "";
+  el.setAttribute("aria-label", text.trim());
+  el.textContent = "";
+  text.trim().split(/\s+/).forEach((w, i, all) => {
+    const outer = document.createElement("span");
+    outer.className = "w";
+    outer.setAttribute("aria-hidden", "true");
+    const inner = document.createElement("span");
+    inner.textContent = w;
+    inner.style.setProperty("--i", String(i));
+    outer.append(inner);
+    el.append(outer);
+    if (i < all.length - 1) el.append(" ");
+  });
+  el.setAttribute("data-reveal", "");
+});
+
+/* ---- progress bar, menu button ---- */
 const progress = document.querySelector<HTMLElement>("[data-progress]");
+const menuBtn = document.querySelector<HTMLButtonElement>("[data-menu-btn]");
+const menu = document.querySelector<HTMLElement>("[data-menu]");
 let ticking = false;
 function onScroll() {
   if (ticking) return;
   ticking = true;
   requestAnimationFrame(() => {
     const y = window.scrollY;
-    head?.classList.toggle("is-stuck", y > 8);
+    menuBtn?.classList.toggle("is-shown", y > Math.min(window.innerHeight * 0.6, 520));
     if (progress) {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const max = root.scrollHeight - window.innerHeight;
       progress.style.setProperty("--p", String(max > 0 ? Math.min(1, y / max) : 0));
     }
     ticking = false;
@@ -24,6 +90,28 @@ function onScroll() {
 }
 window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
+
+if (menuBtn && menu) {
+  const setOpen = (open: boolean) => {
+    menuBtn.setAttribute("aria-expanded", String(open));
+    root.classList.toggle("menu-open", open);
+    if (open) { menu.hidden = false; requestAnimationFrame(() => menu.classList.add("is-open")); menu.querySelector("a")?.focus({ preventScroll: true }); }
+    else { menu.classList.remove("is-open"); setTimeout(() => { if (!menu.classList.contains("is-open")) menu.hidden = true; }, reduce ? 0 : 650); }
+  };
+  menuBtn.addEventListener("click", () => setOpen(menuBtn.getAttribute("aria-expanded") !== "true"));
+  menu.addEventListener("click", (e) => { if (e.target === menu) setOpen(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") { setOpen(false); menuBtn.focus(); } });
+  $$("a", menu).forEach((a) => a.addEventListener("click", () => setOpen(false)));
+}
+
+/* ---- Lagos clock ---- */
+const clocks = $$("[data-lagos-time]");
+if (clocks.length) {
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "2-digit", minute: "2-digit", hour12: false });
+  const tick = () => { const t = f.format(new Date()) + " WAT"; clocks.forEach((c) => { c.textContent = t; }); };
+  tick();
+  setInterval(tick, 20000);
+}
 
 /* ---- number counters ---- */
 function format(n: number, dec: number) {
@@ -38,7 +126,7 @@ function runCounter(el: HTMLElement) {
   const suf = el.dataset.suffix || "";
   const final = pre + format(to, dec) + suf;
   if (reduce) { el.textContent = final; return; }
-  const dur = 1400;
+  const dur = 1500;
   const t0 = performance.now();
   const step = (t: number) => {
     const k = Math.min(1, (t - t0) / dur);
@@ -52,16 +140,14 @@ function runCounter(el: HTMLElement) {
 /* ---- scroll reveal ---- */
 const reveal = (el: Element) => {
   el.classList.add("is-in");
-  setTimeout(() => el.classList.add("settled"), 1100);
   $$("[data-count]", el).forEach(runCounter);
   if ((el as HTMLElement).dataset.count) runCounter(el as HTMLElement);
 };
 if ("IntersectionObserver" in window && !reduce) {
   const io = new IntersectionObserver((entries) => {
     for (const en of entries) if (en.isIntersecting) { reveal(en.target); io.unobserve(en.target); }
-  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
   $$("[data-reveal]").forEach((el) => io.observe(el));
-  // counters not inside a reveal block
   const cio = new IntersectionObserver((entries) => {
     for (const en of entries) if (en.isIntersecting) { runCounter(en.target as HTMLElement); cio.unobserve(en.target); }
   }, { threshold: 0.4 });
@@ -71,50 +157,83 @@ if ("IntersectionObserver" in window && !reduce) {
   $$("[data-count]").forEach(runCounter);
 }
 
-/* ---- cursor spotlight on surfaces ---- */
+/* ---- name marquee: drifts, reverses with scroll direction, speeds up with scroll ---- */
+$$("[data-marquee]").forEach((track) => {
+  if (reduce) return;
+  let x = 0, dir = -1, boost = 0, lastY = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    const dy = y - lastY;
+    if (dy) dir = dy > 0 ? -1 : 1;
+    boost = Math.min(14, boost + Math.abs(dy) * 0.08);
+    lastY = y;
+  }, { passive: true });
+  const loop = () => {
+    const unit = track.scrollWidth / 4;
+    x += dir * (0.06 + boost * 0.02) * (unit / 100);
+    boost *= 0.92;
+    if (x <= -unit) x += unit;
+    if (x > 0) x -= unit;
+    track.style.transform = `translate3d(${x}px,0,0)`;
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+});
+
+/* ---- magnetic buttons ---- */
 if (finePointer && !reduce) {
-  $$("[data-spot]").forEach((el) => {
+  $$("[data-magnetic]").forEach((el) => {
+    const inner = el.firstElementChild as HTMLElement | null;
     el.addEventListener("pointermove", (e) => {
       const r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      el.style.transform = `translate(${dx * 0.28}px, ${dy * 0.32}px)`;
+      if (inner) inner.style.transform = `translate(${dx * 0.12}px, ${dy * 0.14}px)`;
+    });
+    el.addEventListener("pointerleave", () => {
+      el.style.transform = "";
+      if (inner) inner.style.transform = "";
     });
   });
 }
 
-/* ---- sliding indicators (nav, segmented controls) ---- */
-const activeSel = '[aria-pressed="true"], [aria-selected="true"], [aria-current="page"]';
-const glides: Array<() => void> = [];
-$$("[data-glide]").forEach((group) => {
-  const glide = group.querySelector<HTMLElement>(".glide");
-  if (!glide) return;
-  const place = (target: HTMLElement | null, instant = false) => {
-    if (!target) { glide.style.opacity = "0"; return; }
-    const g = group.getBoundingClientRect();
-    const r = target.getBoundingClientRect();
-    if (instant) glide.style.transition = "none";
-    glide.style.opacity = "1";
-    glide.style.width = `${r.width}px`;
-    glide.style.height = `${r.height}px`;
-    glide.style.transform = `translate(${r.left - g.left - group.clientLeft}px, ${r.top - g.top - group.clientTop}px)`;
-    if (instant) { void glide.offsetWidth; glide.style.transition = ""; }
-  };
-  const current = () => group.querySelector<HTMLElement>(activeSel);
-  const sync = (instant = false) => place(current(), instant);
-  glides.push(() => sync(true));
-  sync(true);
-  group.addEventListener("click", () => requestAnimationFrame(() => sync()));
-  if (group.dataset.glide === "nav" && finePointer) {
-    $$<HTMLElement>("a", group).forEach((a) => a.addEventListener("pointerenter", () => place(a)));
-    group.addEventListener("pointerleave", () => sync());
-  }
-  group.classList.add("has-glide");
-});
-const resync = () => glides.forEach((f) => f());
-window.addEventListener("resize", resync);
-document.fonts?.ready.then(resync);
+/* ---- project preview that follows the cursor ---- */
+if (finePointer) {
+  $$("[data-rows-wrap]").forEach((wrap) => {
+    const preview = wrap.querySelector<HTMLElement>("[data-preview]")!;
+    const slides = wrap.querySelector<HTMLElement>("[data-slides]")!;
+    let tx = 0, ty = 0, cx = 0, cy = 0, running = false, active = false;
+    const loop = () => {
+      cx = lerp(cx, tx, reduce ? 1 : 0.14);
+      cy = lerp(cy, ty, reduce ? 1 : 0.14);
+      preview.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      if (active || Math.abs(cx - tx) > 0.5 || Math.abs(cy - ty) > 0.5) requestAnimationFrame(loop);
+      else running = false;
+    };
+    const kick = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+    $$<HTMLElement>(".row", wrap).forEach((row) => {
+      row.addEventListener("pointerenter", (e) => {
+        if (!active) { cx = tx = e.clientX; cy = ty = e.clientY; }
+        active = true;
+        wrap.classList.add("is-hovering");
+        row.classList.add("is-hot");
+        preview.classList.add("is-on");
+        slides.style.transform = `translateY(${-Number(row.dataset.i) * 100}%)`;
+        kick();
+      });
+      row.addEventListener("pointerleave", () => row.classList.remove("is-hot"));
+    });
+    wrap.addEventListener("pointermove", (e) => { tx = e.clientX; ty = e.clientY; kick(); });
+    wrap.querySelector(".rows")!.addEventListener("pointerleave", () => {
+      active = false;
+      wrap.classList.remove("is-hovering");
+      preview.classList.remove("is-on");
+    });
+  });
+}
 
-/* ---- role lens ---- */
+/* ---- role filter ---- */
 $$("[data-lens]").forEach((lens) => {
   const scope = document.querySelector(lens.dataset.lens!) || document;
   const noun = lens.dataset.noun || "projects";
@@ -123,97 +242,25 @@ $$("[data-lens]").forEach((lens) => {
   const apply = (role: string) => {
     buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === role)));
     const items = $$("[data-roles]", scope);
-    let hits = 0;
-    const cards = items.filter((i) => !i.classList.contains("chip"));
     items.forEach((i) => {
       const ok = role === "all" || (i.dataset.roles || "").split(" ").includes(role);
-      i.dataset.match = String(ok);
-      i.classList.toggle("lensed", ok && role !== "all");
+      i.classList.toggle("is-out", !ok);
     });
-    cards.forEach((c) => { if (c.dataset.match === "true") hits++; });
-    if (count) count.textContent = role === "all" ? "" : `${hits} of ${cards.length} ${noun}`;
+    const rows = items.filter((i) => i.classList.contains("row"));
+    const hits = rows.filter((i) => !i.classList.contains("is-out")).length;
+    if (count) count.textContent = role === "all" ? "" : `${hits} of ${rows.length} ${noun}`;
   };
   buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.role!)));
 });
 
-/* ---- reconciliation toy ---- */
-const toy = document.querySelector<HTMLElement>("[data-toy]");
-if (toy) {
-  const data = JSON.parse(toy.querySelector("[data-toy-data]")!.textContent || "{}");
-  const naira = (n: number) => "₦" + n.toLocaleString("en-GB");
-  const tone = (v: number) => (v >= 0.999 ? "good" : v >= 0.9 ? "warn" : "bad");
-  const status = toy.querySelector<HTMLElement>(".status")!;
-
-  // tabs
-  const tabs = $$<HTMLButtonElement>("[data-tab]", toy);
-  tabs.forEach((t) => t.addEventListener("click", () => {
-    tabs.forEach((x) => x.setAttribute("aria-selected", String(x === t)));
-    $$<HTMLElement>("[data-panel]", toy).forEach((p) => { p.hidden = p.dataset.panel !== t.dataset.tab; });
-    requestAnimationFrame(resync);
-  }));
-
-  // window toggle
-  const matchEl = toy.querySelector<HTMLElement>("[data-win-match]")!;
-  const pill = toy.querySelector<HTMLElement>("[data-win-pill]")!;
-  const note = toy.querySelector<HTMLElement>("[data-win-note]")!;
-  let current = 96.69;
-  const animateTo = (target: number) => {
-    const from = current; current = target;
-    if (reduce) { matchEl.textContent = target.toFixed(2) + "%"; return; }
-    const t0 = performance.now();
-    const step = (t: number) => {
-      const k = Math.min(1, (t - t0) / 600);
-      const e = 1 - Math.pow(1 - k, 3);
-      matchEl.textContent = (from + (target - from) * e).toFixed(2) + "%";
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
-  const winButtons = $$<HTMLButtonElement>("[data-win]", toy);
-  winButtons.forEach((b) => b.addEventListener("click", () => {
-    const w = data.windows.find((x: { key: string }) => x.key === b.dataset.win);
-    winButtons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    animateTo(w.match);
-    $$<HTMLElement>("[data-meter]", toy).forEach((m) => {
-      const v = w[m.dataset.meter!];
-      const fill = m.querySelector<HTMLElement>(".fill")!;
-      fill.style.setProperty("--v", String(v));
-      m.dataset.tone = tone(v);
-      m.querySelector<HTMLElement>("[data-val]")!.textContent = v.toFixed(3);
-    });
-    status.dataset.tone = tone(Math.min(w.precision, w.recall));
-    pill.textContent = w.label;
-    note.textContent = w.note;
-  }));
-
-  // exception types
-  const excButtons = $$<HTMLButtonElement>("[data-exc]", toy);
-  const openEl = toy.querySelector<HTMLElement>("[data-exc-open]")!;
-  const openL = toy.querySelector<HTMLElement>("[data-exc-open-l]")!;
-  const riskEl = toy.querySelector<HTMLElement>("[data-exc-risk]")!;
-  const oldEl = toy.querySelector<HTMLElement>("[data-exc-old]")!;
-  const act = toy.querySelector<HTMLElement>("[data-exc-action]")!;
-  const showTotals = () => {
-    openEl.textContent = String(data.totals.open);
-    openL.textContent = `open of ${data.totals.raised} raised`;
-    riskEl.textContent = naira(data.totals.atRisk);
-    oldEl.textContent = String(data.totals.old);
-    act.textContent = "Select a type to see who owns it and what they do next.";
-  };
-  excButtons.forEach((b) => b.addEventListener("click", () => {
-    const on = b.getAttribute("aria-pressed") !== "true";
-    excButtons.forEach((x) => x.setAttribute("aria-pressed", "false"));
-    if (!on) return showTotals();
-    b.setAttribute("aria-pressed", "true");
-    const e = data.exceptions[Number(b.dataset.exc)];
-    openEl.textContent = String(e.open);
-    openL.textContent = `open of ${e.raised} raised`;
-    riskEl.textContent = naira(e.atRisk);
-    oldEl.textContent = String(e.old);
-    act.innerHTML = "";
-    const strong = document.createElement("b");
-    strong.textContent = e.owner + ": ";
-    act.append(strong, document.createTextNode(e.action));
+/* ---- list / grid toggle ---- */
+const viewRoot = document.querySelector<HTMLElement>("[data-view-root]");
+if (viewRoot) {
+  const vb = $$<HTMLButtonElement>("[data-view]");
+  vb.forEach((b) => b.addEventListener("click", () => {
+    vb.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    viewRoot.dataset.viewRoot = b.dataset.view!;
+    $$("[data-reveal]", viewRoot).forEach(reveal);
   }));
 }
 
@@ -248,7 +295,7 @@ const zooms = $$<HTMLButtonElement>("[data-zoom]");
 if (zooms.length) {
   const dlg = document.createElement("dialog");
   dlg.className = "lightbox";
-  dlg.innerHTML = '<div class="lightbox__frame"><img alt="" /></div><div class="lightbox__bar"><span></span><button type="button" class="btn btn--sm">Close <kbd>Esc</kbd></button></div>';
+  dlg.innerHTML = '<div class="lightbox__frame"><img alt="" /></div><div class="lightbox__bar"><span></span><button type="button" class="pill pill--ink"><span>Close</span></button></div>';
   document.body.append(dlg);
   const img = dlg.querySelector("img")!;
   const cap = dlg.querySelector("span")!;

@@ -1,0 +1,34 @@
+---
+// A project's lead image, or for the credit-risk warehouse (no chart) a typeset ledger of its row counts.
+import { url } from "../lib/site";
+import { covers } from "../lib/covers";
+interface Props { id: string; big?: boolean }
+const { id, big = false } = Astro.props;
+const c = covers[id];
+---
+{!c && big ? (
+  <div class="cover cover--big cover--layers" role="img" aria-label="Warehouse layers: eight bronze extracts, staging views, intermediate models, core facts and dimensions, five analytics marts, and data-quality marts">
+    <ol>
+      <li><b>Bronze</b><span>customers</span><span>profiles</span><span>applications</span><span>decisions</span><span>loans</span><span>schedules</span><span>payments</span><span>ledger entries</span></li>
+      <li><b>Staging</b><span>one view per extract</span><span>types cast</span><span>columns renamed</span></li>
+      <li><b>Intermediate</b><span>payment aggregates</span><span>customer loan history</span><span>loan performance bridge</span></li>
+      <li><b>Core</b><span>conformed dimensions</span><span>facts</span><span>daily loan balance</span><span>dim_customer_scd</span></li>
+      <li class="is-key"><b>Analytics</b><span>PAR30 / 60 / 90</span><span>vintage curves</span><span>cohorts</span><span>customer lifetime value</span><span>channel performance</span></li>
+      <li class="is-dq"><b>Data quality</b><span>orphaned records</span><span>timeline violations</span><span>pass / warn / fail scorecard</span></li>
+    </ol>
+  </div>
+) : c ? (
+  <div class:list={["cover", { "cover--big": big }]} style={`--tint:${c.tint}`}>
+    <img src={url(c.src)} alt={c.alt} loading={big ? "eager" : "lazy"} decoding="async" />
+  </div>
+) : (
+  <div class:list={["cover cover--ledger", { "cover--big": big }]} style="--tint:#e3e7e6" role="img" aria-label="Row counts in the credit risk warehouse: 20,000 borrowers, 26,849 loans, 125,888 repayments, five decision marts">
+    <dl>
+      <div><dt>Borrowers</dt><dd>20,000</dd></div>
+      <div><dt>Loans</dt><dd>26,849</dd></div>
+      <div><dt>Repayments</dt><dd>125,888</dd></div>
+      <div><dt>Decision marts</dt><dd>5</dd></div>
+    </dl>
+    <p>PAR · vintages · cohorts · CLV · channels</p>
+  </div>
+)}

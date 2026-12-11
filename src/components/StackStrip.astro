@@ -1,0 +1,26 @@
+---
+// The tool tiles from the old portfolio's marquee: greyscale until you hover, then their own colour.
+import { stack, stackText } from "../lib/stack";
+const a = [...stack.slice(0, 5), ...stackText.slice(0, 2).map((t) => ({ name: t, svg: "" }))];
+const b = [...stack.slice(5), ...stackText.slice(2).map((t) => ({ name: t, svg: "" }))];
+const glyph: Record<string, string> = { SQL: "SEL", pandas: "pd", DuckDB: "ddb", pytest: "✓", "GitHub Actions": "CI" };
+const rows = [{ items: a, dir: "left" }, { items: b, dir: "right" }];
+---
+<div class="stack" data-stack>
+  {rows.map((r) => (
+    <div class="stack__row" data-dir={r.dir}>
+      <div class="stack__track" data-stack-track>
+        {[0, 1, 2].map((k) => (
+          <ul class="stack__set" aria-hidden={k > 0 ? "true" : undefined}>
+            {r.items.map((t) => (
+              <li class="tile">
+                {t.svg ? <span class="tile__icon" set:html={t.svg} /> : <span class="tile__icon tile__icon--type" aria-hidden="true">{glyph[t.name] ?? t.name}</span>}
+                <span class="tile__name">{t.name}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>

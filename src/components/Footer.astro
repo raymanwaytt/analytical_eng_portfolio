@@ -1,14 +1,31 @@
 ---
 import { person, url } from "../lib/site";
+import Mark from "./Mark.astro";
 ---
-<footer class="site-foot">
+<footer class="foot" id="contact">
+  <div class="foot__curve" aria-hidden="true"></div>
   <div class="wrap">
-    <p><span class="brand__mark" aria-hidden="true">AA</span>{person.name} <span class="muted">· {person.location}</span></p>
-    <ul aria-label="Elsewhere">
-      <li><a class="link" href={`mailto:${person.email}`}>Email</a></li>
-      <li><a class="link" href={person.github}>GitHub</a></li>
-      <li><a class="link" href={person.linkedin}>LinkedIn</a></li>
-      <li><a class="link" href={url("cv/")}>CV</a></li>
-    </ul>
+    <h2 class="foot__head" data-reveal>
+      <span class="foot__avatar"><Mark size={64} tone="bare" /></span>
+      <span>Hiring for lending,<br />payments or risk data?</span>
+    </h2>
+    <div class="foot__rule">
+      <a class="round round--teal" href={`mailto:${person.email}`} data-magnetic><span>Get in touch</span></a>
+    </div>
+    <div class="foot__pills">
+      <button type="button" class="pill pill--dark" data-copy={person.email} data-magnetic><span data-copy-label>{person.email}</span></button>
+      <a class="pill pill--dark" href={url("cv/")} data-magnetic><span>Read the CV</span></a>
+    </div>
+    <div class="foot__base">
+      <div class="foot__meta">
+        <div><small>Based in</small><span>Lagos, Nigeria · open to relocation</span></div>
+        <div><small>Local time</small><span data-lagos-time>Lagos, WAT</span></div>
+      </div>
+      <div class="foot__meta">
+        <div><small>Elsewhere</small>
+          <span class="foot__links"><a class="ul" href={person.github}>GitHub</a><a class="ul" href={person.linkedin}>LinkedIn</a><a class="ul" href={`mailto:${person.email}`}>Email</a></span>
+        </div>
+      </div>
+    </div>
   </div>
 </footer>
