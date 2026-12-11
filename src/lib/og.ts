@@ -44,7 +44,7 @@ export async function ogImage({ kicker, title, foot }: { kicker: string; title: 
       ]),
       h("div", { display: "flex", fontWeight: 500, fontSize: size, lineHeight: 1.0, letterSpacing: -3, maxWidth: 1040 }, title),
       h("div", { display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", paddingTop: 26, borderTop: "1px solid rgba(255,255,255,0.35)" }, [
-        h("div", { display: "flex", fontSize: 26 }, "Data analyst · Lagos, Nigeria"),
+        h("div", { display: "flex", fontSize: 26 }, "Analytics engineer · Lagos, Nigeria"),
         h("div", { display: "flex", fontSize: 22, color: "rgba(255,255,255,0.8)" }, foot),
       ]),
     ],

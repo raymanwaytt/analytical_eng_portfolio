@@ -29,11 +29,11 @@ const jsonLd = {
   "@type": "Person",
   name: person.name,
   alternateName: person.shortName,
-  jobTitle: "Data Analyst",
+  jobTitle: "Analytics Engineer",
   email: `mailto:${person.email}`,
   url: new URL(url(), Astro.site).href,
   address: { "@type": "PostalAddress", addressLocality: "Lagos", addressCountry: "NG" },
-  knowsAbout: ["SQL", "PostgreSQL", "Python", "PySpark", "dbt", "Payment reconciliation", "Credit risk analytics", "Data quality"],
+  knowsAbout: ["Analytics engineering", "Data modelling", "dbt", "Airflow", "BigQuery", "SQL", "PostgreSQL", "Python", "PySpark", "Payment reconciliation", "Credit risk analytics", "Data quality"],
   sameAs: [person.github, person.linkedin],
 };
 ---

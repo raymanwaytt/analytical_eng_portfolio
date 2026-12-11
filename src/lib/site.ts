@@ -2,7 +2,7 @@
 export const person = {
   name: "Abdulrahman Aruna",
   shortName: "Ray",
-  role: "Data analyst, lending and payments",
+  role: "Analytics engineer",
   location: "Lagos, Nigeria",
   email: "arunaabdulrahman01@gmail.com",
   linkedin: "https://www.linkedin.com/in/abdulrahman-aruna-4b564b327/",
@@ -10,7 +10,7 @@ export const person = {
 };
 
 export const siteDescription =
-  "Abdulrahman Aruna is a data analyst in Lagos working on lending and payments data: reconciliation, loan and repayment analytics, credit risk and data quality.";
+  "Abdulrahman Aruna is an analytics engineer in Lagos: data pipelines, dbt models, tested warehouses, data quality checks and the reporting built on them, in SQL, Python, dbt, Airflow and BigQuery.";
 
 /** Prefix an internal path with the deploy base (/analytical_eng_portfolio/). */
 export function url(path = ""): string {
@@ -22,10 +22,10 @@ export function url(path = ""): string {
 /** The role lens: pills recruiters can click to filter projects and skills. */
 export const roleLens = [
   { key: "all", label: "All" },
-  { key: "analyst", label: "Data Analyst" },
-  { key: "analytics", label: "BI & Analytics Engineer" },
-  { key: "risk", label: "Risk & Credit" },
+  { key: "analytics", label: "Analytics Engineer" },
   { key: "de", label: "Junior DE" },
+  { key: "analyst", label: "Data Analyst" },
+  { key: "risk", label: "Risk & Credit" },
 ] as const;
 
 /** Tools and practices, tagged by the roles they matter most for. */

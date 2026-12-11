@@ -3,7 +3,7 @@ import { ogImage } from "../../lib/og";
 import { getWork } from "../../lib/work";
 
 const fixed = [
-  { slug: "home", kicker: "Open to roles", title: "Data analyst for lending and payments.", foot: "Selected work", accent: "cobalt" },
+  { slug: "home", kicker: "Open to roles", title: "Pipelines, modelled tables and the checks that keep them honest.", foot: "Selected work", accent: "cobalt" },
   { slug: "work", kicker: "Work", title: "Things I've built, and what they found.", foot: "Case studies", accent: "tangerine" },
   { slug: "about", kicker: "About", title: "I check the numbers before the numbers get used.", foot: "About", accent: "emerald" },
   { slug: "cv", kicker: "Curriculum vitae", title: "Abdulrahman Aruna", foot: "Experience, projects, skills", accent: "butter" },
