@@ -1,0 +1,13 @@
+---
+// The AR monogram from the old portfolio, redrawn as a plain mark.
+interface Props { size?: number; class?: string; tone?: "teal" | "ink" | "light" | "bare" }
+const { size = 40, class: cls = "", tone = "teal" } = Astro.props;
+---
+<svg class={`mark mark--${tone} ${cls}`} width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+  <rect width="40" height="40" rx="11" class="mark__bg" />
+  <g fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="mark__ink">
+    <path d="M9.5 27.5 14.75 12.5 20 27.5" />
+    <path d="M11.9 22.6h5.7" />
+    <path d="M23.5 27.5V13.4h4.2a3.9 3.9 0 0 1 0 7.8h-4.2l6.6 6.3" />
+  </g>
+</svg>
